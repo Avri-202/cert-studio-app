@@ -14,7 +14,6 @@ MANIFEST_PATH = BANKS_DIR / "manifest.json"
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
 
-# שימוש במודל יציב ומהיר עם תמיכה מלאה ב-Structured JSON Output
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
 QUESTIONS_PER_TRACK = int(os.environ.get("QUESTIONS_PER_TRACK", "20"))
 
@@ -28,12 +27,6 @@ TRACK_SPECS = {
             "d4": "Design Cost-Optimized Architectures (Compute vs EC2 Instance Savings Plans, Spot/Fargate Spot, S3 Lifecycle & Intelligent-Tiering, Gateway VPC Endpoints vs NAT Gateway, Graviton, Redshift Serverless)",
         },
         "opensource_sources": [],
-    },
-        "opensource_sources": [
-            # מאגר קהילתי פתוח בפורמט Markdown לתרגול AWS SAA-C03
-            "https://raw.githubusercontent.com/kananinirav/AWS-Certified-Solutions-Architect-Associate-Practice-Tests/master/practice-test/practice-test-1.md",
-            "https://raw.githubusercontent.com/kananinirav/AWS-Certified-Solutions-Architect-Associate-Practice-Tests/master/practice-test/practice-test-2.md",
-        ],
     },
     "terraform": {
         "name": "HashiCorp Certified: Terraform Associate (003 / 004)",
@@ -113,11 +106,7 @@ def http_get_text(url: str, timeout: int = 20) -> str | None:
 
 
 def parse_markdown_mcqs(md_text: str, track: str, seen_ids: set[str], seen_prompts: set[str], limit: int = 10) -> list[dict[str, Any]]:
-    """
-    מנסה לחלץ שאלות אמריקאיות ממאגרי Markdown פתוחים (פורמט שאלה + A/B/C/D + Correct Answer)
-    """
     extracted: list[dict[str, Any]] = []
-    # פיצול לפי מספרי שאלות נפוצים ב-Markdown (למשל "1. " או "### 1.")
     blocks = re.split(r"\n(?=(?:###\s*)?\d+\.\s+)", md_text)
     for block in blocks:
         if len(extracted) >= limit:
@@ -149,7 +138,6 @@ def parse_markdown_mcqs(md_text: str, track: str, seen_ids: set[str], seen_promp
             if qid in seen_ids:
                 continue
 
-            # סיווג דומיין בסיסי לפי מילות מפתח
             low = prompt_line.lower()
             if any(k in low for k in ["iam", "kms", "encrypt", "waf", "security", "policy", "scp", "secret"]):
                 dom = "d1"
@@ -190,7 +178,6 @@ def call_gemini_generate(track: str, domain_counts: dict[str, int], count: int) 
         raise RuntimeError("GEMINI_API_KEY environment variable is missing.")
 
     spec = TRACK_SPECS[track]
-    # מיון הדומיינים מהחלש/קטן ביותר כדי לאזן את המאגר אוטומטית
     sorted_domains = sorted(spec["domains"].items(), key=lambda kv: domain_counts.get(kv[0], 0))
     domain_guide = "\n".join([f"- {d_id}: {desc} (currently {domain_counts.get(d_id, 0)} questions)" for d_id, desc in sorted_domains])
 
@@ -233,7 +220,6 @@ Strict requirements:
     }
     body = json.dumps(payload).encode("utf-8")
 
-    # ניסיונות חוזרים עם Exponential Backoff למניעת כשלון על 429 / 503
     for attempt in range(1, 5):
         req = request.Request(url, data=body, headers={"Content-Type": "application/json"}, method="POST")
         try:
@@ -337,7 +323,6 @@ def main() -> int:
         print(f"=== Building new batch for track: {track.upper()} ===")
         batch_questions: list[dict[str, Any]] = []
 
-        # שלב 1: משיכת שאלות ממקורות Open-Source אם מוגדרים
         for src_url in TRACK_SPECS[track]["opensource_sources"]:
             md_content = http_get_text(src_url)
             if md_content:
@@ -345,7 +330,6 @@ def main() -> int:
                 print(f"[INFO] Extracted {len(oss_items)} unique questions from {src_url}")
                 batch_questions.extend(oss_items)
 
-        # שלב 2: ייצור שאלות תרחיש חדשות ומאוזנות לפי דומיינים עם Gemini API
         raw_ai = call_gemini_generate(track, domain_counts[track], QUESTIONS_PER_TRACK)
         clean_ai = validate_and_clean(raw_ai, track, date_tag, seen_ids, seen_prompts)
         print(f"[INFO] Generated & validated {len(clean_ai)} unique AI questions for {track}")
