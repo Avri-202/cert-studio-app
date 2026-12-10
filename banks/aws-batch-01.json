@@ -1,0 +1,422 @@
+[
+  {
+    "id": "tf-b1-1",
+    "domain": "t1",
+    "prompt": "A DevOps engineer modifies an HCL file to upgrade the 'hashicorp/aws' provider version constraint from '~> 5.10.0' to '~> 5.80.0'. When they run 'terraform init', Terraform reports that the locked provider version in '.terraform.lock.hcl' (5.10.0) does not match the new constraint. Which command updates the lock file to install the newer version?",
+    "options": [
+      {
+        "text": "terraform init -upgrade",
+        "correct": true,
+        "reason": "'terraform init -upgrade' ignores existing version pins in .terraform.lock.hcl, downloads the newest allowed provider versions matching the constraints, and updates the lock file."
+      },
+      {
+        "text": "terraform plan -refresh-only",
+        "correct": false,
+        "reason": "'terraform plan -refresh-only' checks infrastructure drift against state; it does not download or upgrade provider plugins."
+      },
+      {
+        "text": "terraform validate -upgrade",
+        "correct": false,
+        "reason": "'terraform validate' does not accept an -upgrade flag and never downloads providers."
+      },
+      {
+        "text": "terraform apply -replace",
+        "correct": false,
+        "reason": "'-replace' marks managed cloud resources for recreation during apply, unrelated to provider plugin upgrades."
+      }
+    ],
+    "ruleOfThumb": "Bumped provider or module version constraints in HCL? Run 'terraform init -upgrade' to refresh .terraform.lock.hcl."
+  },
+  {
+    "id": "tf-b1-2",
+    "domain": "t1",
+    "prompt": "Which statement best describes the core difference between Infrastructure as Code (IaC) using Terraform and configuration management tools like Ansible or Chef?",
+    "options": [
+      {
+        "text": "Terraform is primarily a declarative provisioning tool that manages the full lifecycle of cloud and infrastructure resources via APIs and state, whereas configuration management tools focus on installing and configuring software inside existing operating systems.",
+        "correct": true,
+        "reason": "Terraform declaratively provisions and tracks infrastructure lifecycle (create, update, destroy) via state, while tools like Ansible configure OS packages and services."
+      },
+      {
+        "text": "Terraform can only manage AWS resources, whereas configuration management tools are multi-cloud.",
+        "correct": false,
+        "reason": "Terraform is cloud-agnostic and supports thousands of providers across AWS, Azure, GCP, Kubernetes, Datadog, GitHub, and on-prem APIs."
+      },
+      {
+        "text": "Terraform uses imperative procedural scripts that must be executed in exact top-to-bottom file order.",
+        "correct": false,
+        "reason": "HCL is declarative; Terraform constructs a Directed Acyclic Graph (DAG) of dependencies regardless of file or block order."
+      },
+      {
+        "text": "Terraform requires an agent daemon installed on every managed cloud server.",
+        "correct": false,
+        "reason": "Terraform is agentless and communicates directly with provider APIs."
+      }
+    ],
+    "ruleOfThumb": "Terraform = Declarative, agentless, multi-cloud infrastructure provisioning via provider APIs + state file."
+  },
+  {
+    "id": "tf-b1-3",
+    "domain": "t1",
+    "prompt": "An engineer splits a large 'main.tf' file into 'vpc.tf', 'eks.tf', 'variables.tf', and 'outputs.tf' within the same directory. How does Terraform process multiple '.tf' files in a single working directory?",
+    "options": [
+      {
+        "text": "Terraform automatically loads and merges all '.tf' and '.tf.json' files in the working directory as a single root module, determining execution order from resource dependencies.",
+        "correct": true,
+        "reason": "Terraform treats all .tf files in the same directory as one flat namespace and builds a dependency graph (DAG) rather than relying on filenames."
+      },
+      {
+        "text": "Terraform processes files strictly in alphabetical order, so 'eks.tf' will fail because it executes before 'vpc.tf'.",
+        "correct": false,
+        "reason": "File names are purely for human organization; execution order is driven by implicit and explicit resource dependencies."
+      },
+      {
+        "text": "Terraform only reads 'main.tf' unless the other files are explicitly imported using 'include' blocks.",
+        "correct": false,
+        "reason": "HCL has no 'include' block for sibling files; every .tf file in the directory is loaded automatically."
+      },
+      {
+        "text": "Terraform recursively loads all '.tf' files located in nested subdirectories automatically.",
+        "correct": false,
+        "reason": "Subdirectories are treated as separate modules and are NOT loaded unless explicitly invoked via a 'module' block."
+      }
+    ],
+    "ruleOfThumb": "All .tf files in the same directory = merged into one module; subdirectories = ignored unless called via a 'module' block."
+  },
+  {
+    "id": "tf-b1-4",
+    "domain": "t2",
+    "prompt": "A platform team wants to migrate an existing local 'terraform.tfstate' file into a newly configured Amazon S3 remote backend without losing tracked resource mappings. What happens when they add the 'backend \"s3\"' block and run 'terraform init'?",
+    "options": [
+      {
+        "text": "Terraform detects the existing local state file and prompts the user to copy the existing state to the new S3 backend (or accepts '-migrate-state').",
+        "correct": true,
+        "reason": "'terraform init' recognizes backend configuration changes and offers to migrate existing state data automatically into the new backend."
+      },
+      {
+        "text": "Terraform automatically deletes the local state file and forces you to re-import every cloud resource manually.",
+        "correct": false,
+        "reason": "Terraform preserves and migrates existing state safely rather than deleting it."
+      },
+      {
+        "text": "You must run 'terraform state push' before running 'terraform init'.",
+        "correct": false,
+        "reason": "The new backend is not initialized until 'terraform init' runs."
+      },
+      {
+        "text": "Backend migration requires running 'terraform destroy' first.",
+        "correct": false,
+        "reason": "Switching backends never requires destroying live infrastructure."
+      }
+    ],
+    "ruleOfThumb": "Changing or adding a backend block -> run 'terraform init' (or 'terraform init -migrate-state') to copy state seamlessly."
+  },
+  {
+    "id": "tf-b1-5",
+    "domain": "t2",
+    "prompt": "A CI/CD pipeline crashed abruptly due to a runner spot interruption mid-apply, leaving a stale state lock in the remote S3/DynamoDB backend. Subsequent 'terraform plan' runs fail with 'Error acquiring the state lock' showing Lock ID '9f8e7d6c-1234-5678-90ab-cdef12345678'. After verifying no other Terraform process is running, how should the engineer clear the lock?",
+    "options": [
+      {
+        "text": "Run 'terraform force-unlock 9f8e7d6c-1234-5678-90ab-cdef12345678'.",
+        "correct": true,
+        "reason": "'terraform force-unlock <LOCK_ID>' manually releases a stuck state lock when a previous process terminated abnormally."
+      },
+      {
+        "text": "Run 'terraform init -reconfigure'.",
+        "correct": false,
+        "reason": "Reconfiguring the backend does not delete an active lock entry in DynamoDB or S3."
+      },
+      {
+        "text": "Run 'terraform refresh -unlock'.",
+        "correct": false,
+        "reason": "'-unlock' is not a valid flag for 'terraform refresh'."
+      },
+      {
+        "text": "Delete '.terraform.lock.hcl' from the Git repository.",
+        "correct": false,
+        "reason": "'.terraform.lock.hcl' is the provider dependency lock file, completely unrelated to remote state locking."
+      }
+    ],
+    "ruleOfThumb": "Stuck remote state lock after a crashed CI runner = 'terraform force-unlock <LOCK_ID>'."
+  },
+  {
+    "id": "tf-b1-6",
+    "domain": "t2",
+    "prompt": "A network team manages shared VPCs and subnets in one Terraform repository, while an application team manages EKS clusters in a separate repository. The application team wants to read the 'private_subnet_ids' output from the network team's S3 state file without duplicating hardcoded subnet IDs. Which block enables this?",
+    "options": [
+      {
+        "text": "data \"terraform_remote_state\" \"network\" { backend = \"s3\" ... }",
+        "correct": true,
+        "reason": "The built-in 'terraform_remote_state' data source reads root-level output values from another Terraform configuration's state file."
+      },
+      {
+        "text": "resource \"terraform_remote_state\" \"network\" { ... }",
+        "correct": false,
+        "reason": "'terraform_remote_state' is a data source ('data'), not a managed resource ('resource')."
+      },
+      {
+        "text": "module \"network\" { source = \"s3::https://...terraform.tfstate\" }",
+        "correct": false,
+        "reason": "Modules reference reusable HCL source directories, not compiled .tfstate JSON files."
+      },
+      {
+        "text": "output \"private_subnet_ids\" { import_from = \"network\" }",
+        "correct": false,
+        "reason": "'import_from' is not a valid HCL attribute."
+      }
+    ],
+    "ruleOfThumb": "Read root outputs from another workspace/state file = 'data \"terraform_remote_state\"' (or cloud-native SSM/Data sources)."
+  },
+  {
+    "id": "tf-b1-7",
+    "domain": "t3",
+    "prompt": "A developer declares an input variable in 'variables.tf' without a 'default' value: 'variable \"environment\" { type = string }'. None of the '.tfvars' files or environment variables define 'environment'. What happens when the developer runs 'terraform plan' non-interactively in CI?",
+    "options": [
+      {
+        "text": "Terraform fails with an error stating that no value was assigned to the required input variable 'environment'.",
+        "correct": true,
+        "reason": "Variables without a default value are mandatory; in interactive CLI mode Terraform prompts for input, while in non-interactive CI (-input=false) it exits with an error."
+      },
+      {
+        "text": "Terraform automatically defaults string variables without a default attribute to an empty string (\"\").",
+        "correct": false,
+        "reason": "Terraform never assumes an empty string default; omitting 'default' explicitly makes the variable required."
+      },
+      {
+        "text": "Terraform skips any resource that references 'var.environment'.",
+        "correct": false,
+        "reason": "Terraform does not silently skip resources due to missing variables."
+      },
+      {
+        "text": "Terraform assigns 'null' and proceeds with the execution plan.",
+        "correct": false,
+        "reason": "A variable defaults to 'null' only if 'default = null' is explicitly specified."
+      }
+    ],
+    "ruleOfThumb": "Variable without 'default' = Required; variable with 'default = null' = Optional."
+  },
+  {
+    "id": "tf-b1-8",
+    "domain": "t3",
+    "prompt": "An engineer creates an AWS EC2 instance resource 'aws_instance.app' that relies on an IAM Instance Profile and an S3 bucket. The EC2 instance does not reference any attribute of the S3 bucket in its HCL arguments, yet the application crashes on boot if the S3 bucket does not exist before the EC2 instance launches. How should the engineer enforce the creation order?",
+    "options": [
+      {
+        "text": "Add 'depends_on = [aws_s3_bucket.config]' inside the 'aws_instance.app' resource block.",
+        "correct": true,
+        "reason": "The 'depends_on' meta-argument instructs Terraform to handle hidden dependencies where one resource depends on another's behavior without referencing its attributes."
+      },
+      {
+        "text": "Place the 'aws_s3_bucket.config' block above 'aws_instance.app' in the same '.tf' file.",
+        "correct": false,
+        "reason": "Block ordering within a .tf file has zero effect on Terraform's execution graph."
+      },
+      {
+        "text": "Add 'lifecycle { create_before_destroy = true }' to 'aws_s3_bucket.config'.",
+        "correct": false,
+        "reason": "'create_before_destroy' controls replacement ordering of a single resource, not ordering between two distinct resources."
+      },
+      {
+        "text": "Use 'provisioner \"local-exec\"' to sleep for 30 seconds.",
+        "correct": false,
+        "reason": "Sleep hacks are unreliable anti-patterns; 'depends_on' solves dependency ordering deterministically."
+      }
+    ],
+    "ruleOfThumb": "Hidden dependency with no direct attribute reference = 'depends_on = [...]' meta-argument."
+  },
+  {
+    "id": "tf-b1-9",
+    "domain": "t3",
+    "prompt": "A platform engineer wants to standardize AWS resource tags across 25 resources in a module by merging a standard map of tags ('local.common_tags') with user-supplied custom tags ('var.extra_tags'). Which built-in HCL function combines two maps into a single map?",
+    "options": [
+      {
+        "text": "merge(local.common_tags, var.extra_tags)",
+        "correct": true,
+        "reason": "The 'merge()' function takes an arbitrary number of maps or objects and returns a single combined map (later arguments overwrite earlier keys on conflict)."
+      },
+      {
+        "text": "concat(local.common_tags, var.extra_tags)",
+        "correct": false,
+        "reason": "'concat()' combines lists/tuples, not maps."
+      },
+      {
+        "text": "flatten([local.common_tags, var.extra_tags])",
+        "correct": false,
+        "reason": "'flatten()' flattens nested lists into a single flat list."
+      },
+      {
+        "text": "zipmap(local.common_tags, var.extra_tags)",
+        "correct": false,
+        "reason": "'zipmap()' constructs a map from two separate lists (a list of keys and a list of values)."
+      }
+    ],
+    "ruleOfThumb": "Combine maps (such as default + custom tags) = 'merge(map1, map2)'; combine lists = 'concat(list1, list2)'."
+  },
+  {
+    "id": "tf-b1-10",
+    "domain": "t3",
+    "prompt": "A security engineer wants to ensure that whenever anyone passes an 'instance_type' variable to a module, Terraform rejects any value that does not start with 't3.' or 'm6i.' BEFORE generating an execution plan. Which HCL feature accomplishes this?",
+    "options": [
+      {
+        "text": "Add a 'validation' block inside 'variable \"instance_type\"' using 'startswith(var.instance_type, \"t3.\") || startswith(var.instance_type, \"m6i.\")'.",
+        "correct": true,
+        "reason": "Custom 'validation' blocks inside 'variable' definitions check input values early and display a clear custom error message if the condition evaluates to false."
+      },
+      {
+        "text": "Add a 'postcondition' block inside the 'variable \"instance_type\"' block.",
+        "correct": false,
+        "reason": "'precondition' and 'postcondition' blocks belong inside 'lifecycle' blocks of resources/data sources/outputs, not inside 'variable' blocks."
+      },
+      {
+        "text": "Use 'try(var.instance_type, \"t3.micro\")' in the variable declaration.",
+        "correct": false,
+        "reason": "'try()' catches expression evaluation errors and falls back; it does not enforce validation rules with custom errors."
+      },
+      {
+        "text": "Set 'sensitive = true' on the variable block.",
+        "correct": false,
+        "reason": "'sensitive = true' only hides values from CLI output."
+      }
+    ],
+    "ruleOfThumb": "Validate user inputs early with custom error messages = 'validation' block inside 'variable'."
+  },
+  {
+    "id": "tf-b1-11",
+    "domain": "t3",
+    "prompt": "A team uses a reusable Terraform module sourced from the public Terraform Registry ('terraform-aws-modules/vpc/aws'). Which version constraint syntax allows automatic patch and minor upgrades within major version 5 (e.g., 5.1.0, 5.8.2) while preventing breaking upgrades to version 6.0.0?",
+    "options": [
+      {
+        "text": "version = \"~> 5.0\"",
+        "correct": true,
+        "reason": "The pessimistic constraint operator '~> 5.0' allows the rightmost version component to increment (>= 5.0.0 and < 6.0.0)."
+      },
+      {
+        "text": "version = \"~> 5.0.0\"",
+        "correct": false,
+        "reason": "'~> 5.0.0' restricts upgrades to patch releases only (>= 5.0.0 and < 5.1.0), blocking minor upgrades like 5.1.0."
+      },
+      {
+        "text": "version = \">= 5.0\"",
+        "correct": false,
+        "reason": "'>= 5.0' has no upper bound and would allow breaking major releases such as 6.0.0 or 7.0.0."
+      },
+      {
+        "text": "version = \"= 5.0\"",
+        "correct": false,
+        "reason": "'= 5.0' pins strictly to 5.0.0 and prevents any minor or patch upgrades."
+      }
+    ],
+    "ruleOfThumb": "'~> 5.0' = >= 5.0 and < 6.0 (minor+patch); '~> 5.0.0' = >= 5.0.0 and < 5.1.0 (patch only)."
+  },
+  {
+    "id": "tf-b1-12",
+    "domain": "t4",
+    "prompt": "An engineer suspects an EC2 instance's underlying hardware is degraded and wants Terraform to destroy and recreate ONLY that single instance during the next apply, without using the deprecated 'terraform taint' command. Which command should they run?",
+    "options": [
+      {
+        "text": "terraform apply -replace=\"aws_instance.worker[2]\"",
+        "correct": true,
+        "reason": "The '-replace' planning option in 'terraform plan' and 'terraform apply' is the modern, safe replacement for 'terraform taint', letting you preview the replacement in the plan before modifying state."
+      },
+      {
+        "text": "terraform state rm \"aws_instance.worker[2]\"",
+        "correct": false,
+        "reason": "'terraform state rm' stops tracking the instance in state without destroying the existing EC2 instance in AWS."
+      },
+      {
+        "text": "terraform refresh -target=\"aws_instance.worker[2]\"",
+        "correct": false,
+        "reason": "'terraform refresh' only updates state metadata; it never replaces cloud resources."
+      },
+      {
+        "text": "terraform import \"aws_instance.worker[2]\"",
+        "correct": false,
+        "reason": "'terraform import' brings an unmanaged resource into state; it does not recreate an existing one."
+      }
+    ],
+    "ruleOfThumb": "Force recreation of a specific resource safely = 'terraform plan/apply -replace=\"ADDRESS\"' (replaces 'terraform taint')."
+  },
+  {
+    "id": "tf-b1-13",
+    "domain": "t4",
+    "prompt": "A team runs 'terraform plan -out=tfplan' in the first stage of a GitHub Actions deployment pipeline, and then runs 'terraform apply tfplan' in a second stage after manual approval. What is the primary benefit of passing the saved plan file ('tfplan') to 'terraform apply'?",
+    "options": [
+      {
+        "text": "Terraform executes the exact set of changes reviewed in the plan without re-evaluating configuration or prompting for interactive confirmation.",
+        "correct": true,
+        "reason": "Passing a saved binary plan file guarantees deterministic execution of the approved changes and skips interactive approval prompts."
+      },
+      {
+        "text": "The saved 'tfplan' file automatically encrypts all sensitive state attributes with AWS KMS.",
+        "correct": false,
+        "reason": "Plan files are unencrypted binary snapshots of the planned diff (and may contain sensitive values, so they should never be committed to Git)."
+      },
+      {
+        "text": "Using a saved plan file bypasses state locking on the remote backend.",
+        "correct": false,
+        "reason": "Terraform still acquires a state lock during 'terraform apply tfplan' to protect state integrity."
+      },
+      {
+        "text": "The saved plan file automatically rolls back failed resources if an API error occurs mid-apply.",
+        "correct": false,
+        "reason": "Terraform does not perform automatic transactional rollbacks; it records successfully created resources in state."
+      }
+    ],
+    "ruleOfThumb": "CI/CD best practice: 'terraform plan -out=tfplan' -> review -> 'terraform apply tfplan' (deterministic, no prompt)."
+  },
+  {
+    "id": "tf-b1-14",
+    "domain": "t4",
+    "prompt": "In HCP Terraform (Terraform Cloud), an organization configures a workspace with VCS-driven workflow connected to the 'main' branch of a GitHub repository. What happens automatically when an engineer opens a Pull Request against 'main'?",
+    "options": [
+      {
+        "text": "HCP Terraform triggers a speculative 'terraform plan' on the Pull Request and reports the plan status back to GitHub without modifying infrastructure.",
+        "correct": true,
+        "reason": "VCS-connected workspaces automatically execute speculative plans on PRs so reviewers see exact infrastructure diffs before merging."
+      },
+      {
+        "text": "HCP Terraform immediately runs 'terraform apply' against production before the PR is merged.",
+        "correct": false,
+        "reason": "Applies only occur after changes are merged into the tracked target branch (e.g., 'main'), never on unmerged PRs."
+      },
+      {
+        "text": "HCP Terraform locks the GitHub repository until 'terraform destroy' is run.",
+        "correct": false,
+        "reason": "Speculative plans do not hold persistent state locks or block Git commits."
+      },
+      {
+        "text": "HCP Terraform creates a brand-new workspace for every Pull Request automatically.",
+        "correct": false,
+        "reason": "Speculative plans run within the existing workspace context without creating new workspaces."
+      }
+    ],
+    "ruleOfThumb": "HCP Terraform VCS workflow: Pull Request -> Speculative Plan (preview only); Merge to tracked branch -> Full Plan & Apply."
+  },
+  {
+    "id": "tf-b1-15",
+    "domain": "t4",
+    "prompt": "A DevOps engineer wants to inspect the human-readable list of all resources currently tracked in the active Terraform state file from the command line. Which command lists every resource address in state?",
+    "options": [
+      {
+        "text": "terraform state list",
+        "correct": true,
+        "reason": "'terraform state list' outputs the resource addresses of all resources and data sources currently recorded in the Terraform state."
+      },
+      {
+        "text": "terraform show -json",
+        "correct": false,
+        "reason": "'terraform show -json' dumps the entire verbose JSON representation of state or plan rather than a clean address list."
+      },
+      {
+        "text": "terraform providers",
+        "correct": false,
+        "reason": "'terraform providers' displays a tree of provider requirements used by the configuration."
+      },
+      {
+        "text": "terraform output",
+        "correct": false,
+        "reason": "'terraform output' displays only root-level 'output' block values, not all managed resources."
+      }
+    ],
+    "ruleOfThumb": "List tracked resource addresses = 'terraform state list'; inspect full attributes of one resource = 'terraform state show <ADDR>'."
+  }
+]
