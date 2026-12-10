@@ -1,0 +1,51 @@
+name: Auto-Expand Certification Question Bank
+
+on:
+  workflow_dispatch:
+    inputs:
+      questions_per_track:
+        description: "Number of new AI questions to generate per track (AWS & Terraform)"
+        required: false
+        default: "20"
+  schedule:
+    # רץ אוטומטית כל יום ב-04:00 UTC (06:00 בבוקר שעון ישראל)
+    - cron: "0 4 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  build-question-bank:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate and deduplicate new questions
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_MODEL: "gemini-2.5-flash"
+          QUESTIONS_PER_TRACK: ${{ github.event.inputs.questions_per_track || '20' }}
+        run: |
+          python scripts/build_bank.py
+
+      - name: Commit and push updated question banks
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add banks/
+          if git diff --staged --quiet; then
+            echo "No new changes to commit."
+          else
+            git commit -m "chore(banks): add new AWS & Terraform practice questions"
+            git pull --rebase origin main
+            git push origin main
+          fi
