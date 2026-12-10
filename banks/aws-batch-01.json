@@ -1,422 +1,422 @@
 [
   {
-    "id": "tf-b1-1",
-    "domain": "t1",
-    "prompt": "A DevOps engineer modifies an HCL file to upgrade the 'hashicorp/aws' provider version constraint from '~> 5.10.0' to '~> 5.80.0'. When they run 'terraform init', Terraform reports that the locked provider version in '.terraform.lock.hcl' (5.10.0) does not match the new constraint. Which command updates the lock file to install the newer version?",
+    "id": "aws-b1-1",
+    "domain": "d1",
+    "prompt": "A financial company deploys a multi-tier web application on Amazon EC2 instances behind an Application Load Balancer (ALB). Security auditing requires blocking SQL injection and cross-site scripting (XSS) attacks as well as rate-limiting abusive IP addresses exceeding 500 requests per 5 minutes before traffic reaches the EC2 instances. Which solution meets these requirements with the LEAST operational effort?",
     "options": [
       {
-        "text": "terraform init -upgrade",
+        "text": "Associate an AWS WAF web ACL with the ALB using AWS Managed Rules for SQLi/XSS and a rate-based rule.",
         "correct": true,
-        "reason": "'terraform init -upgrade' ignores existing version pins in .terraform.lock.hcl, downloads the newest allowed provider versions matching the constraints, and updates the lock file."
+        "reason": "AWS WAF attaches directly to an ALB and provides managed rule groups for SQLi/XSS alongside native rate-based IP throttling."
       },
       {
-        "text": "terraform plan -refresh-only",
+        "text": "Configure Network ACL deny rules on the public subnets to inspect HTTP payloads for SQL keywords.",
         "correct": false,
-        "reason": "'terraform plan -refresh-only' checks infrastructure drift against state; it does not download or upgrade provider plugins."
+        "reason": "NACLs operate statelessly at Layer 3/4 (IP/port) and cannot inspect Layer 7 HTTP payloads or track request rates."
       },
       {
-        "text": "terraform validate -upgrade",
+        "text": "Enable AWS Shield Standard on the ALB and configure Security Group egress filters.",
         "correct": false,
-        "reason": "'terraform validate' does not accept an -upgrade flag and never downloads providers."
+        "reason": "Shield Standard protects against basic Layer 3/4 DDoS attacks, not Layer 7 SQLi/XSS or per-IP HTTP rate limiting."
       },
       {
-        "text": "terraform apply -replace",
+        "text": "Deploy an Amazon GuardDuty detector and configure it to drop malicious HTTP packets inline.",
         "correct": false,
-        "reason": "'-replace' marks managed cloud resources for recreation during apply, unrelated to provider plugin upgrades."
+        "reason": "GuardDuty is an asynchronous threat-detection service analyzing logs/telemetry; it does not sit inline to block HTTP traffic."
       }
     ],
-    "ruleOfThumb": "Bumped provider or module version constraints in HCL? Run 'terraform init -upgrade' to refresh .terraform.lock.hcl."
+    "ruleOfThumb": "Layer 7 HTTP inspection (SQLi, XSS, geo-blocking, rate limiting) on ALB/CloudFront/API Gateway = AWS WAF."
   },
   {
-    "id": "tf-b1-2",
-    "domain": "t1",
-    "prompt": "Which statement best describes the core difference between Infrastructure as Code (IaC) using Terraform and configuration management tools like Ansible or Chef?",
+    "id": "aws-b1-2",
+    "domain": "d1",
+    "prompt": "An enterprise stores sensitive customer PII documents in an Amazon S3 bucket. Compliance mandates that encryption keys must be rotated automatically every year, all key usage must be logged in AWS CloudTrail, and the security team must be able to immediately revoke access to the data by disabling the key if a breach occurs. Which encryption option should be selected?",
     "options": [
       {
-        "text": "Terraform is primarily a declarative provisioning tool that manages the full lifecycle of cloud and infrastructure resources via APIs and state, whereas configuration management tools focus on installing and configuring software inside existing operating systems.",
+        "text": "Server-Side Encryption with AWS KMS customer managed keys (SSE-KMS) with automatic annual key rotation enabled.",
         "correct": true,
-        "reason": "Terraform declaratively provisions and tracks infrastructure lifecycle (create, update, destroy) via state, while tools like Ansible configure OS packages and services."
+        "reason": "Customer managed KMS keys support automatic yearly rotation, log every cryptographic API call in CloudTrail, and can be disabled or scheduled for deletion immediately."
       },
       {
-        "text": "Terraform can only manage AWS resources, whereas configuration management tools are multi-cloud.",
+        "text": "Server-Side Encryption with Amazon S3 managed keys (SSE-S3).",
         "correct": false,
-        "reason": "Terraform is cloud-agnostic and supports thousands of providers across AWS, Azure, GCP, Kubernetes, Datadog, GitHub, and on-prem APIs."
+        "reason": "SSE-S3 keys are fully managed by AWS; you cannot view key usage in CloudTrail or manually disable the key."
       },
       {
-        "text": "Terraform uses imperative procedural scripts that must be executed in exact top-to-bottom file order.",
+        "text": "Server-Side Encryption with AWS KMS AWS managed key (aws/s3).",
         "correct": false,
-        "reason": "HCL is declarative; Terraform constructs a Directed Acyclic Graph (DAG) of dependencies regardless of file or block order."
+        "reason": "AWS managed keys (aws/s3) cannot be disabled by customer administrators and do not allow customizable key policies."
       },
       {
-        "text": "Terraform requires an agent daemon installed on every managed cloud server.",
+        "text": "Server-Side Encryption with Customer-Provided Keys (SSE-C).",
         "correct": false,
-        "reason": "Terraform is agentless and communicates directly with provider APIs."
+        "reason": "SSE-C requires the application to manage and send encryption keys with every request and does not offer AWS-managed automatic yearly rotation."
       }
     ],
-    "ruleOfThumb": "Terraform = Declarative, agentless, multi-cloud infrastructure provisioning via provider APIs + state file."
+    "ruleOfThumb": "Control over key policy, immediate key disabling, auditability in CloudTrail, and yearly rotation = SSE-KMS Customer Managed Key."
   },
   {
-    "id": "tf-b1-3",
-    "domain": "t1",
-    "prompt": "An engineer splits a large 'main.tf' file into 'vpc.tf', 'eks.tf', 'variables.tf', and 'outputs.tf' within the same directory. How does Terraform process multiple '.tf' files in a single working directory?",
+    "id": "aws-b1-3",
+    "domain": "d1",
+    "prompt": "A development team runs microservices on Amazon ECS using the Fargate launch type. Each microservice needs read-only access to a different Amazon DynamoDB table. Following the principle of least privilege, how should the architect grant permissions to each microservice?",
     "options": [
       {
-        "text": "Terraform automatically loads and merges all '.tf' and '.tf.json' files in the working directory as a single root module, determining execution order from resource dependencies.",
+        "text": "Create a dedicated IAM Task Role for each ECS task definition granting dynamodb:GetItem and dynamodb:Query only on its specific table ARN.",
         "correct": true,
-        "reason": "Terraform treats all .tf files in the same directory as one flat namespace and builds a dependency graph (DAG) rather than relying on filenames."
+        "reason": "ECS Task Roles assign scoped temporary IAM credentials directly to individual containers/tasks without sharing permissions across services."
       },
       {
-        "text": "Terraform processes files strictly in alphabetical order, so 'eks.tf' will fail because it executes before 'vpc.tf'.",
+        "text": "Attach all DynamoDB table permissions to the ECS Task Execution Role.",
         "correct": false,
-        "reason": "File names are purely for human organization; execution order is driven by implicit and explicit resource dependencies."
+        "reason": "The Task Execution Role is used by the ECS agent to pull container images from ECR and publish logs to CloudWatch, not by application code."
       },
       {
-        "text": "Terraform only reads 'main.tf' unless the other files are explicitly imported using 'include' blocks.",
+        "text": "Store unique IAM user access keys in environment variables inside each container image.",
         "correct": false,
-        "reason": "HCL has no 'include' block for sibling files; every .tf file in the directory is loaded automatically."
+        "reason": "Hardcoding long-lived IAM credentials in container images or environment variables violates security best practices."
       },
       {
-        "text": "Terraform recursively loads all '.tf' files located in nested subdirectories automatically.",
+        "text": "Attach an IAM instance profile to the underlying Fargate host instances.",
         "correct": false,
-        "reason": "Subdirectories are treated as separate modules and are NOT loaded unless explicitly invoked via a 'module' block."
+        "reason": "Fargate is serverless compute where AWS manages the underlying infrastructure; you cannot attach EC2 instance profiles to Fargate hosts."
       }
     ],
-    "ruleOfThumb": "All .tf files in the same directory = merged into one module; subdirectories = ignored unless called via a 'module' block."
+    "ruleOfThumb": "ECS container application permissions = Task Role; ECS agent pulling images/secrets/logs = Task Execution Role."
   },
   {
-    "id": "tf-b1-4",
-    "domain": "t2",
-    "prompt": "A platform team wants to migrate an existing local 'terraform.tfstate' file into a newly configured Amazon S3 remote backend without losing tracked resource mappings. What happens when they add the 'backend \"s3\"' block and run 'terraform init'?",
+    "id": "aws-b1-4",
+    "domain": "d1",
+    "prompt": "A company has an AWS Direct Connect connection between its on-premises data center and its AWS VPC. Regulatory compliance requires that all data traveling over the Direct Connect link be encrypted in transit using IPsec without saturating throughput on a single VPN tunnel. Which architecture satisfies this requirement?",
     "options": [
       {
-        "text": "Terraform detects the existing local state file and prompts the user to copy the existing state to the new S3 backend (or accepts '-migrate-state').",
+        "text": "Create a Public Virtual Interface (VIF) on Direct Connect and establish an AWS Site-to-Site VPN over it to an AWS Transit Gateway with ECMP enabled.",
         "correct": true,
-        "reason": "'terraform init' recognizes backend configuration changes and offers to migrate existing state data automatically into the new backend."
+        "reason": "Direct Connect does not encrypt traffic natively; running an IPsec Site-to-Site VPN over a Public VIF to Transit Gateway with Equal-Cost Multi-Path (ECMP) encrypts traffic and aggregates bandwidth across tunnels."
       },
       {
-        "text": "Terraform automatically deletes the local state file and forces you to re-import every cloud resource manually.",
+        "text": "Create a Private Virtual Interface (VIF) and enable TLS 1.3 directly on the Virtual Private Gateway.",
         "correct": false,
-        "reason": "Terraform preserves and migrates existing state safely rather than deleting it."
+        "reason": "A Private VIF provides unencrypted BGP routing into a VPC, and Virtual Private Gateways do not terminate TLS 1.3 for arbitrary IP traffic."
       },
       {
-        "text": "You must run 'terraform state push' before running 'terraform init'.",
+        "text": "Enable AWS PrivateLink over the Direct Connect connection to automatically enforce IPsec encryption.",
         "correct": false,
-        "reason": "The new backend is not initialized until 'terraform init' runs."
+        "reason": "PrivateLink provides private IP connectivity to services, not IPsec encryption across a Direct Connect circuit."
       },
       {
-        "text": "Backend migration requires running 'terraform destroy' first.",
+        "text": "Configure an S3 Gateway Endpoint on the Direct Connect router.",
         "correct": false,
-        "reason": "Switching backends never requires destroying live infrastructure."
+        "reason": "Gateway Endpoints only work inside a VPC and cannot be routed directly from on-premises networks."
       }
     ],
-    "ruleOfThumb": "Changing or adding a backend block -> run 'terraform init' (or 'terraform init -migrate-state') to copy state seamlessly."
+    "ruleOfThumb": "IPsec encryption over Direct Connect + multi-tunnel bandwidth scaling = Public VIF + Site-to-Site VPN + Transit Gateway (ECMP)."
   },
   {
-    "id": "tf-b1-5",
-    "domain": "t2",
-    "prompt": "A CI/CD pipeline crashed abruptly due to a runner spot interruption mid-apply, leaving a stale state lock in the remote S3/DynamoDB backend. Subsequent 'terraform plan' runs fail with 'Error acquiring the state lock' showing Lock ID '9f8e7d6c-1234-5678-90ab-cdef12345678'. After verifying no other Terraform process is running, how should the engineer clear the lock?",
+    "id": "aws-b1-5",
+    "domain": "d2",
+    "prompt": "A media streaming platform uses Amazon RDS for MySQL (db.r6i.2xlarge) in a Multi-AZ configuration. During peak evening broadcasts, CPU utilization on the primary DB instance reaches 95% due to heavy analytics and recommendation queries, slowing down user logins and writes. How should the architect relieve the database load?",
     "options": [
       {
-        "text": "Run 'terraform force-unlock 9f8e7d6c-1234-5678-90ab-cdef12345678'.",
+        "text": "Create one or more Amazon RDS Read Replicas and route read-only analytics and recommendation queries to the Read Replica endpoints.",
         "correct": true,
-        "reason": "'terraform force-unlock <LOCK_ID>' manually releases a stuck state lock when a previous process terminated abnormally."
+        "reason": "RDS Read Replicas offload read-heavy workloads asynchronously from the primary instance, freeing CPU/IOPS for transactional writes."
       },
       {
-        "text": "Run 'terraform init -reconfigure'.",
+        "text": "Route all read queries to the Multi-AZ synchronous standby instance.",
         "correct": false,
-        "reason": "Reconfiguring the backend does not delete an active lock entry in DynamoDB or S3."
+        "reason": "In standard RDS Multi-AZ deployments, the standby instance is passive for failover only and cannot serve read traffic."
       },
       {
-        "text": "Run 'terraform refresh -unlock'.",
+        "text": "Enable RDS Proxy in front of the primary instance to cache complex SQL analytical joins.",
         "correct": false,
-        "reason": "'-unlock' is not a valid flag for 'terraform refresh'."
+        "reason": "RDS Proxy pools and multiplexes database connections, reducing connection overhead, but it is not a query result cache."
       },
       {
-        "text": "Delete '.terraform.lock.hcl' from the Git repository.",
+        "text": "Convert the database storage from gp3 to Standard magnetic storage.",
         "correct": false,
-        "reason": "'.terraform.lock.hcl' is the provider dependency lock file, completely unrelated to remote state locking."
+        "reason": "Magnetic storage has significantly lower IOPS and higher latency, worsening database performance."
       }
     ],
-    "ruleOfThumb": "Stuck remote state lock after a crashed CI runner = 'terraform force-unlock <LOCK_ID>'."
+    "ruleOfThumb": "Offloading heavy read traffic from an RDS primary instance = RDS Read Replicas (or ElastiCache for repeated identical queries)."
   },
   {
-    "id": "tf-b1-6",
-    "domain": "t2",
-    "prompt": "A network team manages shared VPCs and subnets in one Terraform repository, while an application team manages EKS clusters in a separate repository. The application team wants to read the 'private_subnet_ids' output from the network team's S3 state file without duplicating hardcoded subnet IDs. Which block enables this?",
+    "id": "aws-b1-6",
+    "domain": "d2",
+    "prompt": "An event-driven order workflow publishes every new order event once, and four independent downstream microservices (Billing, Inventory, Shipping, and Loyalty) must each receive and process a copy of every order at their own pace without losing messages if one consumer goes offline. Which architecture is best?",
     "options": [
       {
-        "text": "data \"terraform_remote_state\" \"network\" { backend = \"s3\" ... }",
+        "text": "Publish order events to an Amazon SNS topic subscribed to by four separate Amazon SQS queues, one per microservice.",
         "correct": true,
-        "reason": "The built-in 'terraform_remote_state' data source reads root-level output values from another Terraform configuration's state file."
+        "reason": "The SNS-to-SQS fan-out pattern delivers every message reliably to multiple independent queues, isolating consumer failures and buffering messages."
       },
       {
-        "text": "resource \"terraform_remote_state\" \"network\" { ... }",
+        "text": "Publish order events to a single Amazon SQS Standard queue and have all four microservices poll the same queue.",
         "correct": false,
-        "reason": "'terraform_remote_state' is a data source ('data'), not a managed resource ('resource')."
+        "reason": "In a single SQS queue, once one consumer processes and deletes a message, the other three microservices will never receive it."
       },
       {
-        "text": "module \"network\" { source = \"s3::https://...terraform.tfstate\" }",
+        "text": "Store order events in Amazon ElastiCache for Redis Pub/Sub.",
         "correct": false,
-        "reason": "Modules reference reusable HCL source directories, not compiled .tfstate JSON files."
+        "reason": "Redis Pub/Sub is fire-and-forget; if a subscriber is offline when a message is published, the message is permanently lost."
       },
       {
-        "text": "output \"private_subnet_ids\" { import_from = \"network\" }",
+        "text": "Write order events to an Amazon DynamoDB table and configure four Auto Scaling groups to scan the table every second.",
         "correct": false,
-        "reason": "'import_from' is not a valid HCL attribute."
+        "reason": "Frequent table scans are expensive, inefficient, and add high operational complexity compared to SNS + SQS fan-out."
       }
     ],
-    "ruleOfThumb": "Read root outputs from another workspace/state file = 'data \"terraform_remote_state\"' (or cloud-native SSM/Data sources)."
+    "ruleOfThumb": "One message delivered reliably to multiple independent consumers at their own pace = SNS + SQS Fan-Out pattern."
   },
   {
-    "id": "tf-b1-7",
-    "domain": "t3",
-    "prompt": "A developer declares an input variable in 'variables.tf' without a 'default' value: 'variable \"environment\" { type = string }'. None of the '.tfvars' files or environment variables define 'environment'. What happens when the developer runs 'terraform plan' non-interactively in CI?",
+    "id": "aws-b1-7",
+    "domain": "d2",
+    "prompt": "A SaaS company runs an active-active web application across us-east-1 and eu-west-1 behind Application Load Balancers in each region. Users should automatically be routed to the lowest-latency healthy region, and if an entire region fails health checks, traffic must shift to the surviving region within 60 seconds. Which DNS routing setup meets this requirement?",
     "options": [
       {
-        "text": "Terraform fails with an error stating that no value was assigned to the required input variable 'environment'.",
+        "text": "Create Amazon Route 53 Latency-Based Routing alias records pointing to each regional ALB with Evaluate Target Health enabled.",
         "correct": true,
-        "reason": "Variables without a default value are mandatory; in interactive CLI mode Terraform prompts for input, while in non-interactive CI (-input=false) it exits with an error."
+        "reason": "Route 53 Latency-Based Routing directs users to the lowest-latency AWS region and automatically fails over when target health checks fail."
       },
       {
-        "text": "Terraform automatically defaults string variables without a default attribute to an empty string (\"\").",
+        "text": "Create a Route 53 Geolocation routing policy without health checks.",
         "correct": false,
-        "reason": "Terraform never assumes an empty string default; omitting 'default' explicitly makes the variable required."
+        "reason": "Geolocation routes by geographic boundary (not lowest network latency) and will not fail over automatically without health checks."
       },
       {
-        "text": "Terraform skips any resource that references 'var.environment'.",
+        "text": "Configure Route 53 Multivalue Answer routing with a TTL of 86,400 seconds.",
         "correct": false,
-        "reason": "Terraform does not silently skip resources due to missing variables."
+        "reason": "Multivalue Answer returns up to 8 healthy records at random rather than lowest latency, and a 24-hour TTL delays failover."
       },
       {
-        "text": "Terraform assigns 'null' and proceeds with the execution plan.",
+        "text": "Use a single ALB in us-east-1 with cross-region EC2 targets registered in eu-west-1.",
         "correct": false,
-        "reason": "A variable defaults to 'null' only if 'default = null' is explicitly specified."
+        "reason": "ALBs cannot register EC2 instances located in a different AWS region."
       }
     ],
-    "ruleOfThumb": "Variable without 'default' = Required; variable with 'default = null' = Optional."
+    "ruleOfThumb": "Active-active multi-region routing by lowest network latency + automatic failover = Route 53 Latency-Based Routing + Health Checks."
   },
   {
-    "id": "tf-b1-8",
-    "domain": "t3",
-    "prompt": "An engineer creates an AWS EC2 instance resource 'aws_instance.app' that relies on an IAM Instance Profile and an S3 bucket. The EC2 instance does not reference any attribute of the S3 bucket in its HCL arguments, yet the application crashes on boot if the S3 bucket does not exist before the EC2 instance launches. How should the engineer enforce the creation order?",
+    "id": "aws-b1-8",
+    "domain": "d2",
+    "prompt": "A company backs up critical medical records to Amazon S3. A strict regulatory rule (SEC 17a-4 / HIPAA retention) states that once an object is uploaded, nobody—not even the AWS account root user or an administrator—may delete or overwrite that object version for 5 years. Which S3 feature enforces this?",
     "options": [
       {
-        "text": "Add 'depends_on = [aws_s3_bucket.config]' inside the 'aws_instance.app' resource block.",
+        "text": "Enable S3 Versioning and configure S3 Object Lock in Compliance mode with a 5-year retention period.",
         "correct": true,
-        "reason": "The 'depends_on' meta-argument instructs Terraform to handle hidden dependencies where one resource depends on another's behavior without referencing its attributes."
+        "reason": "S3 Object Lock in Compliance mode prevents any user—including the root user—from deleting or shortening the retention period until it expires."
       },
       {
-        "text": "Place the 'aws_s3_bucket.config' block above 'aws_instance.app' in the same '.tf' file.",
+        "text": "Configure S3 Object Lock in Governance mode with a 5-year retention period.",
         "correct": false,
-        "reason": "Block ordering within a .tf file has zero effect on Terraform's execution graph."
+        "reason": "In Governance mode, users with the s3:BypassGovernanceRetention permission can override or delete locked objects."
       },
       {
-        "text": "Add 'lifecycle { create_before_destroy = true }' to 'aws_s3_bucket.config'.",
+        "text": "Attach an S3 Bucket Policy denying s3:DeleteObject to all IAM principals.",
         "correct": false,
-        "reason": "'create_before_destroy' controls replacement ordering of a single resource, not ordering between two distinct resources."
+        "reason": "The account root user or an administrator can modify or delete the bucket policy and subsequently delete the objects."
       },
       {
-        "text": "Use 'provisioner \"local-exec\"' to sleep for 30 seconds.",
+        "text": "Enable S3 MFA Delete on the bucket without Object Lock.",
         "correct": false,
-        "reason": "Sleep hacks are unreliable anti-patterns; 'depends_on' solves dependency ordering deterministically."
+        "reason": "MFA Delete still allows the root user with the MFA device to permanently delete object versions before 5 years."
       }
     ],
-    "ruleOfThumb": "Hidden dependency with no direct attribute reference = 'depends_on = [...]' meta-argument."
+    "ruleOfThumb": "Immutable WORM storage that even the AWS root user cannot delete = S3 Object Lock in Compliance mode."
   },
   {
-    "id": "tf-b1-9",
-    "domain": "t3",
-    "prompt": "A platform engineer wants to standardize AWS resource tags across 25 resources in a module by merging a standard map of tags ('local.common_tags') with user-supplied custom tags ('var.extra_tags'). Which built-in HCL function combines two maps into a single map?",
+    "id": "aws-b1-9",
+    "domain": "d3",
+    "prompt": "A real-time clickstream ingestion pipeline receives 50,000 JSON events per second from mobile apps. Data engineers want to transform the streaming records on the fly and write compressed Apache Parquet files directly to an Amazon S3 data lake every 60 seconds without managing servers or writing custom consumer code. Which service should be used?",
     "options": [
       {
-        "text": "merge(local.common_tags, var.extra_tags)",
+        "text": "Amazon Data Firehose (Kinesis Data Firehose) configured with S3 destination and Parquet format conversion.",
         "correct": true,
-        "reason": "The 'merge()' function takes an arbitrary number of maps or objects and returns a single combined map (later arguments overwrite earlier keys on conflict)."
+        "reason": "Amazon Data Firehose is fully serverless, scales automatically, buffers data (by size or 60s interval), converts JSON to Parquet/ORC, and writes directly to S3."
       },
       {
-        "text": "concat(local.common_tags, var.extra_tags)",
+        "text": "Amazon Kinesis Data Streams with a single shard writing directly to S3.",
         "correct": false,
-        "reason": "'concat()' combines lists/tuples, not maps."
+        "reason": "Kinesis Data Streams does not natively write directly to S3 or convert formats without custom consumers, and a single shard supports only 1,000 records/s."
       },
       {
-        "text": "flatten([local.common_tags, var.extra_tags])",
+        "text": "Amazon SQS FIFO queue triggering an AWS Glue crawler every minute.",
         "correct": false,
-        "reason": "'flatten()' flattens nested lists into a single flat list."
+        "reason": "SQS is not a streaming data-lake delivery pipeline and Glue crawlers infer schemas rather than converting streaming JSON to Parquet."
       },
       {
-        "text": "zipmap(local.common_tags, var.extra_tags)",
+        "text": "AWS Database Migration Service (AWS DMS) streaming from mobile clients to S3.",
         "correct": false,
-        "reason": "'zipmap()' constructs a map from two separate lists (a list of keys and a list of values)."
+        "reason": "AWS DMS replicates relational/NoSQL databases, not mobile clickstream ingestion."
       }
     ],
-    "ruleOfThumb": "Combine maps (such as default + custom tags) = 'merge(map1, map2)'; combine lists = 'concat(list1, list2)'."
+    "ruleOfThumb": "Serverless near-real-time streaming delivery into S3/Redshift/OpenSearch with automatic Parquet conversion = Amazon Data Firehose."
   },
   {
-    "id": "tf-b1-10",
-    "domain": "t3",
-    "prompt": "A security engineer wants to ensure that whenever anyone passes an 'instance_type' variable to a module, Terraform rejects any value that does not start with 't3.' or 'm6i.' BEFORE generating an execution plan. Which HCL feature accomplishes this?",
+    "id": "aws-b1-10",
+    "domain": "d3",
+    "prompt": "A fleet of 120 Windows Server EC2 instances across multiple Availability Zones requires a shared, high-throughput SMB file system that integrates natively with the company's existing Microsoft Active Directory and supports Windows NTFS ACLs and Shadow Copies. Which storage service should the architect deploy?",
     "options": [
       {
-        "text": "Add a 'validation' block inside 'variable \"instance_type\"' using 'startswith(var.instance_type, \"t3.\") || startswith(var.instance_type, \"m6i.\")'.",
+        "text": "Amazon FSx for Windows File Server (Multi-AZ).",
         "correct": true,
-        "reason": "Custom 'validation' blocks inside 'variable' definitions check input values early and display a clear custom error message if the condition evaluates to false."
+        "reason": "Amazon FSx for Windows File Server provides fully managed native Windows SMB file storage with Active Directory integration, NTFS permissions, and VSS Shadow Copies."
       },
       {
-        "text": "Add a 'postcondition' block inside the 'variable \"instance_type\"' block.",
+        "text": "Amazon EFS mounted over SMB.",
         "correct": false,
-        "reason": "'precondition' and 'postcondition' blocks belong inside 'lifecycle' blocks of resources/data sources/outputs, not inside 'variable' blocks."
+        "reason": "Amazon EFS supports NFSv4 for Linux workloads only; it does not support Windows SMB or NTFS ACLs."
       },
       {
-        "text": "Use 'try(var.instance_type, \"t3.micro\")' in the variable declaration.",
+        "text": "Amazon FSx for Lustre.",
         "correct": false,
-        "reason": "'try()' catches expression evaluation errors and falls back; it does not enforce validation rules with custom errors."
+        "reason": "FSx for Lustre is a POSIX-compliant high-performance file system for Linux HPC/ML workloads, not Windows SMB/AD."
       },
       {
-        "text": "Set 'sensitive = true' on the variable block.",
+        "text": "AWS Storage Gateway S3 File Gateway.",
         "correct": false,
-        "reason": "'sensitive = true' only hides values from CLI output."
+        "reason": "S3 File Gateway exposes S3 objects over NFS/SMB but is backed by S3 eventual-style object semantics rather than full native Windows NTFS/VSS file server features."
       }
     ],
-    "ruleOfThumb": "Validate user inputs early with custom error messages = 'validation' block inside 'variable'."
+    "ruleOfThumb": "Shared Windows SMB file system + Active Directory + NTFS ACLs = Amazon FSx for Windows File Server."
   },
   {
-    "id": "tf-b1-11",
-    "domain": "t3",
-    "prompt": "A team uses a reusable Terraform module sourced from the public Terraform Registry ('terraform-aws-modules/vpc/aws'). Which version constraint syntax allows automatic patch and minor upgrades within major version 5 (e.g., 5.1.0, 5.8.2) while preventing breaking upgrades to version 6.0.0?",
+    "id": "aws-b1-11",
+    "domain": "d3",
+    "prompt": "A mobile API built on Amazon API Gateway and AWS Lambda connects to an Amazon RDS for PostgreSQL database. During flash marketing campaigns, thousands of concurrent Lambda invocations open new database connections simultaneously, exhausting max_connections on RDS and causing connection timeouts. How should this be resolved?",
     "options": [
       {
-        "text": "version = \"~> 5.0\"",
+        "text": "Deploy Amazon RDS Proxy and configure the Lambda functions to connect through the RDS Proxy endpoint.",
         "correct": true,
-        "reason": "The pessimistic constraint operator '~> 5.0' allows the rightmost version component to increment (>= 5.0.0 and < 6.0.0)."
+        "reason": "Amazon RDS Proxy pools and shares established database connections across thousands of concurrent serverless Lambda invocations, preventing connection exhaustion."
       },
       {
-        "text": "version = \"~> 5.0.0\"",
+        "text": "Enable Provisioned Concurrency on the AWS Lambda functions.",
         "correct": false,
-        "reason": "'~> 5.0.0' restricts upgrades to patch releases only (>= 5.0.0 and < 5.1.0), blocking minor upgrades like 5.1.0."
+        "reason": "Provisioned Concurrency eliminates cold starts, which actually causes even more simultaneous database connections to open at once."
       },
       {
-        "text": "version = \">= 5.0\"",
+        "text": "Increase the Lambda function memory allocation from 512 MB to 4,096 MB.",
         "correct": false,
-        "reason": "'>= 5.0' has no upper bound and would allow breaking major releases such as 6.0.0 or 7.0.0."
+        "reason": "Increasing Lambda memory allocates more CPU/network per container, which does not pool or limit connections to RDS."
       },
       {
-        "text": "version = \"= 5.0\"",
+        "text": "Enable API Gateway caching on all POST and PUT endpoints.",
         "correct": false,
-        "reason": "'= 5.0' pins strictly to 5.0.0 and prevents any minor or patch upgrades."
+        "reason": "API Gateway caching only caches GET responses by default and does not protect the database from write spikes or connection storms."
       }
     ],
-    "ruleOfThumb": "'~> 5.0' = >= 5.0 and < 6.0 (minor+patch); '~> 5.0.0' = >= 5.0.0 and < 5.1.0 (patch only)."
+    "ruleOfThumb": "AWS Lambda connection storms exhausting RDS/Aurora max_connections = Amazon RDS Proxy."
   },
   {
-    "id": "tf-b1-12",
-    "domain": "t4",
-    "prompt": "An engineer suspects an EC2 instance's underlying hardware is degraded and wants Terraform to destroy and recreate ONLY that single instance during the next apply, without using the deprecated 'terraform taint' command. Which command should they run?",
+    "id": "aws-b1-12",
+    "domain": "d3",
+    "prompt": "A global multiplayer online game runs UDP-based game servers on EC2 instances behind Network Load Balancers in us-east-1, eu-central-1, and ap-northeast-1. Players experience jitter and packet loss over the public internet, and firewalls require two static IP addresses that never change. Which service improves global network performance and provides static Anycast IPs?",
     "options": [
       {
-        "text": "terraform apply -replace=\"aws_instance.worker[2]\"",
+        "text": "AWS Global Accelerator",
         "correct": true,
-        "reason": "The '-replace' planning option in 'terraform plan' and 'terraform apply' is the modern, safe replacement for 'terraform taint', letting you preview the replacement in the plan before modifying state."
+        "reason": "AWS Global Accelerator provides two static Anycast IPs and routes TCP/UDP traffic from the nearest AWS edge location over the congestion-free AWS global backbone to regional NLBs/ALBs."
       },
       {
-        "text": "terraform state rm \"aws_instance.worker[2]\"",
+        "text": "Amazon CloudFront",
         "correct": false,
-        "reason": "'terraform state rm' stops tracking the instance in state without destroying the existing EC2 instance in AWS."
+        "reason": "CloudFront is an HTTP/HTTPS caching CDN and does not support custom UDP gaming protocols."
       },
       {
-        "text": "terraform refresh -target=\"aws_instance.worker[2]\"",
+        "text": "Amazon Route 53 Geoproximity Routing",
         "correct": false,
-        "reason": "'terraform refresh' only updates state metadata; it never replaces cloud resources."
+        "reason": "Route 53 is a DNS service; it does not provide two static Anycast IPs or route player packets onto the AWS backbone at the edge."
       },
       {
-        "text": "terraform import \"aws_instance.worker[2]\"",
+        "text": "AWS Direct Connect Gateway",
         "correct": false,
-        "reason": "'terraform import' brings an unmanaged resource into state; it does not recreate an existing one."
+        "reason": "Direct Connect Gateway connects private on-premises data centers to VPCs, not public mobile/home gamers over the internet."
       }
     ],
-    "ruleOfThumb": "Force recreation of a specific resource safely = 'terraform plan/apply -replace=\"ADDRESS\"' (replaces 'terraform taint')."
+    "ruleOfThumb": "Non-HTTP (TCP/UDP) global acceleration + 2 static Anycast IPs + instant regional failover = AWS Global Accelerator."
   },
   {
-    "id": "tf-b1-13",
-    "domain": "t4",
-    "prompt": "A team runs 'terraform plan -out=tfplan' in the first stage of a GitHub Actions deployment pipeline, and then runs 'terraform apply tfplan' in a second stage after manual approval. What is the primary benefit of passing the saved plan file ('tfplan') to 'terraform apply'?",
+    "id": "aws-b1-13",
+    "domain": "d4",
+    "prompt": "A FinOps audit reveals that an analytics workload on EC2 instances inside private subnets transfers 60 TB of data per month to and from Amazon S3 in the same AWS region. Currently, all traffic routes through a NAT Gateway, resulting in $2,700/month in NAT Gateway data processing charges. How can the architect eliminate this cost with zero downtime?",
     "options": [
       {
-        "text": "Terraform executes the exact set of changes reviewed in the plan without re-evaluating configuration or prompting for interactive confirmation.",
+        "text": "Create a Gateway VPC Endpoint for Amazon S3 and associate it with the private subnets' route tables.",
         "correct": true,
-        "reason": "Passing a saved binary plan file guarantees deterministic execution of the approved changes and skips interactive approval prompts."
+        "reason": "Gateway VPC Endpoints for S3 and DynamoDB are completely free and automatically insert a more specific route prefix into the subnet route table, bypassing the NAT Gateway."
       },
       {
-        "text": "The saved 'tfplan' file automatically encrypts all sensitive state attributes with AWS KMS.",
+        "text": "Replace the NAT Gateway with an Interface VPC Endpoint for Amazon S3.",
         "correct": false,
-        "reason": "Plan files are unencrypted binary snapshots of the planned diff (and may contain sensitive values, so they should never be committed to Git)."
+        "reason": "Interface VPC Endpoints incur hourly AZ charges plus per-GB data processing fees ($0.01/GB), whereas Gateway Endpoints are free."
       },
       {
-        "text": "Using a saved plan file bypasses state locking on the remote backend.",
+        "text": "Enable S3 Transfer Acceleration on the bucket.",
         "correct": false,
-        "reason": "Terraform still acquires a state lock during 'terraform apply tfplan' to protect state integrity."
+        "reason": "S3 Transfer Acceleration adds per-GB fees for internet edge routing and does not bypass intra-VPC NAT Gateway charges."
       },
       {
-        "text": "The saved plan file automatically rolls back failed resources if an API error occurs mid-apply.",
+        "text": "Move the S3 bucket to S3 Glacier Instant Retrieval.",
         "correct": false,
-        "reason": "Terraform does not perform automatic transactional rollbacks; it records successfully created resources in state."
+        "reason": "Changing the S3 storage class does not change VPC network routing through the NAT Gateway."
       }
     ],
-    "ruleOfThumb": "CI/CD best practice: 'terraform plan -out=tfplan' -> review -> 'terraform apply tfplan' (deterministic, no prompt)."
+    "ruleOfThumb": "High NAT Gateway bills caused by S3 or DynamoDB traffic in the same region = Free Gateway VPC Endpoint."
   },
   {
-    "id": "tf-b1-14",
-    "domain": "t4",
-    "prompt": "In HCP Terraform (Terraform Cloud), an organization configures a workspace with VCS-driven workflow connected to the 'main' branch of a GitHub repository. What happens automatically when an engineer opens a Pull Request against 'main'?",
+    "id": "aws-b1-14",
+    "domain": "d4",
+    "prompt": "A company stores 150 TB of IoT sensor logs in Amazon S3. Access patterns are completely unpredictable: recent datasets suddenly become hot for days when an anomaly investigation starts, while other datasets go untouched for months. The company wants to optimize S3 storage costs automatically without paying retrieval fees or building custom lifecycle rules. Which storage class should they use?",
     "options": [
       {
-        "text": "HCP Terraform triggers a speculative 'terraform plan' on the Pull Request and reports the plan status back to GitHub without modifying infrastructure.",
+        "text": "S3 Intelligent-Tiering",
         "correct": true,
-        "reason": "VCS-connected workspaces automatically execute speculative plans on PRs so reviewers see exact infrastructure diffs before merging."
+        "reason": "S3 Intelligent-Tiering automatically moves objects between Frequent, Infrequent, and Archive Instant Access tiers based on changing access patterns with zero retrieval fees."
       },
       {
-        "text": "HCP Terraform immediately runs 'terraform apply' against production before the PR is merged.",
+        "text": "S3 Standard-IA",
         "correct": false,
-        "reason": "Applies only occur after changes are merged into the tracked target branch (e.g., 'main'), never on unmerged PRs."
+        "reason": "S3 Standard-IA charges per-GB retrieval fees and has a 30-day minimum storage duration, making it costly for unpredictable access spikes."
       },
       {
-        "text": "HCP Terraform locks the GitHub repository until 'terraform destroy' is run.",
+        "text": "S3 One Zone-IA",
         "correct": false,
-        "reason": "Speculative plans do not hold persistent state locks or block Git commits."
+        "reason": "One Zone-IA also charges retrieval fees and stores data in a single AZ."
       },
       {
-        "text": "HCP Terraform creates a brand-new workspace for every Pull Request automatically.",
+        "text": "S3 Glacier Flexible Retrieval",
         "correct": false,
-        "reason": "Speculative plans run within the existing workspace context without creating new workspaces."
+        "reason": "Glacier Flexible Retrieval requires explicit restore requests taking minutes to hours and charges retrieval fees."
       }
     ],
-    "ruleOfThumb": "HCP Terraform VCS workflow: Pull Request -> Speculative Plan (preview only); Merge to tracked branch -> Full Plan & Apply."
+    "ruleOfThumb": "Unknown or unpredictable access patterns + automatic tiering + zero retrieval fees = S3 Intelligent-Tiering."
   },
   {
-    "id": "tf-b1-15",
-    "domain": "t4",
-    "prompt": "A DevOps engineer wants to inspect the human-readable list of all resources currently tracked in the active Terraform state file from the command line. Which command lists every resource address in state?",
+    "id": "aws-b1-15",
+    "domain": "d4",
+    "prompt": "A stateless web application runs on an Auto Scaling group of x86-based c5.xlarge EC2 instances running containerized Node.js microservices. Traffic varies between 4 instances at night and 30 instances during business hours. The engineering team wants to reduce compute costs by up to 40% with minimal code changes while preserving high availability. What should they do?",
     "options": [
       {
-        "text": "terraform state list",
+        "text": "Rebuild the container images for ARM64 and migrate the Auto Scaling group to AWS Graviton-based c7g.xlarge instances using a mix of On-Demand (baseline) and Spot Instances.",
         "correct": true,
-        "reason": "'terraform state list' outputs the resource addresses of all resources and data sources currently recorded in the Terraform state."
+        "reason": "AWS Graviton (ARM64) instances deliver up to 40% better price-performance than comparable x86 instances, and mixing On-Demand baseline with Spot scales elastically at deep discounts."
       },
       {
-        "text": "terraform show -json",
+        "text": "Purchase 30 Standard 3-year All Upfront Reserved Instances for c5.xlarge.",
         "correct": false,
-        "reason": "'terraform show -json' dumps the entire verbose JSON representation of state or plan rather than a clean address list."
+        "reason": "Buying 30 RIs for peak daytime traffic means 26 instances sit paid-for and idle every night."
       },
       {
-        "text": "terraform providers",
+        "text": "Migrate the Node.js containers to Dedicated Hosts.",
         "correct": false,
-        "reason": "'terraform providers' displays a tree of provider requirements used by the configuration."
+        "reason": "Dedicated Hosts are significantly more expensive and are intended for BYOL per-socket/core licensing compliance."
       },
       {
-        "text": "terraform output",
+        "text": "Run all 30 instances 24/7 on On-Demand t2.micro instances.",
         "correct": false,
-        "reason": "'terraform output' displays only root-level 'output' block values, not all managed resources."
+        "reason": "Burstable t2.micro instances will exhaust CPU credits under sustained production load and fail performance requirements."
       }
     ],
-    "ruleOfThumb": "List tracked resource addresses = 'terraform state list'; inspect full attributes of one resource = 'terraform state show <ADDR>'."
+    "ruleOfThumb": "Best EC2 price-performance for Linux/containerized workloads = AWS Graviton (ARM64) + Auto Scaling mixed On-Demand & Spot."
   }
 ]
