@@ -32,7 +32,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GEMINI_MODEL: "gemini-2.5-flash"
+          GEMINI_MODEL: "gemini-3.5-flash-lite"
           QUESTIONS_PER_TRACK: ${{ github.event.inputs.questions_per_track || '20' }}
         run: |
           python scripts/build_bank.py
