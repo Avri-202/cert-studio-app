@@ -15,8 +15,8 @@ GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
 
 # שימוש במודל יציב ומהיר עם תמיכה מלאה ב-Structured JSON Output
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip()
-QUESTIONS_PER_TRACK = int(os.environ.get("QUESTIONS_PER_TRACK", "15"))
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
+QUESTIONS_PER_TRACK = int(os.environ.get("QUESTIONS_PER_TRACK", "20"))
 
 TRACK_SPECS = {
     "aws": {
@@ -27,6 +27,8 @@ TRACK_SPECS = {
             "d3": "Design High-Performing Architectures (ALB/NLB/GWLB, DAX, ElastiCache, EFS, FSx for Windows/Lustre, Cluster/Spread/Partition Placement Groups, EFA, Global Accelerator, Data Firehose, RDS Proxy)",
             "d4": "Design Cost-Optimized Architectures (Compute vs EC2 Instance Savings Plans, Spot/Fargate Spot, S3 Lifecycle & Intelligent-Tiering, Gateway VPC Endpoints vs NAT Gateway, Graviton, Redshift Serverless)",
         },
+        "opensource_sources": [],
+    },
         "opensource_sources": [
             # מאגר קהילתי פתוח בפורמט Markdown לתרגול AWS SAA-C03
             "https://raw.githubusercontent.com/kananinirav/AWS-Certified-Solutions-Architect-Associate-Practice-Tests/master/practice-test/practice-test-1.md",
