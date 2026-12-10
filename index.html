@@ -65,4 +65,1732 @@
         flame: <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />,
         github: <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />,
         download: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></>,
-        upload: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="
+        upload: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></>,
+        refresh: <><polyline points="23 4 23 10 17 10" /><polyline points="1 20 1 14 7 14" /><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" /></>,
+        clock: <><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></>,
+        award: <><circle cx="12" cy="8" r="7" /><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88" /></>,
+        book: <><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></>,
+        table: <><rect x="3" y="3" width="18" height="18" rx="2" ry="2" /><line x1="3" y1="9" x2="21" y2="9" /><line x1="3" y1="15" x2="21" y2="15" /><line x1="9" y1="9" x2="9" y2="21" /></>,
+        barChart: <><line x1="12" y1="20" x2="12" y2="10" /><line x1="18" y1="20" x2="18" y2="4" /><line x1="6" y1="20" x2="6" y2="16" /></>
+      };
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+          {paths[name] || null}
+        </svg>
+      );
+    };
+
+    // --- CURRICULUM DATA ---
+    const TRACKS = {
+      aws: {
+        id: "aws",
+        label: "AWS SAA-C03",
+        fullName: "AWS Certified Solutions Architect – Associate (SAA-C03)",
+        passScore: 72,
+        scaleMin: 100,
+        scaleMax: 1000,
+        passScaled: 720,
+        accent: "orange",
+        domains: [
+          { id: "d1", name: "Design Secure Architectures", weight: 30 },
+          { id: "d2", name: "Design Resilient Architectures", weight: 26 },
+          { id: "d3", name: "Design High-Performing Architectures", weight: 24 },
+          { id: "d4", name: "Design Cost-Optimized Architectures", weight: 20 }
+        ],
+        questions: [
+          {
+            id: "aws-1",
+            domain: "d1",
+            prompt: "A company hosts a web application behind an Application Load Balancer (ALB) in public subnets, while EC2 application servers and an Amazon RDS PostgreSQL database run in private subnets. Security compliance requires that all database credentials rotate automatically every 30 days without application downtime. Which solution meets this requirement with the LEAST operational overhead?",
+            options: [
+              { text: "Store credentials in AWS Secrets Manager with automatic rotation enabled and native RDS integration.", correct: true, reason: "Secrets Manager natively integrates with Amazon RDS to automatically rotate credentials on a schedule without custom Lambda code." },
+              { text: "Store credentials in AWS Systems Manager Parameter Store as SecureString and write an EventBridge-triggered Lambda function to update RDS.", correct: false, reason: "Parameter Store does not natively rotate RDS passwords; building and maintaining custom Lambda rotation scripts adds unnecessary operational overhead." },
+              { text: "Encrypt credentials inside an S3 bucket using SSE-KMS and configure an EC2 cron job to regenerate the database password monthly.", correct: false, reason: "Managing custom cron jobs and S3 files is error-prone, lacks atomic rotation coordination, and requires heavy operational maintenance." },
+              { text: "Use IAM Database Authentication on RDS and rotate IAM user access keys every 30 days via AWS Config.", correct: false, reason: "IAM DB Auth uses temporary auth tokens rather than stored passwords, and EC2 workloads should use IAM roles rather than IAM user access keys." }
+            ],
+            ruleOfThumb: "Automatic secret rotation + native RDS/Redshift/DocumentDB integration = AWS Secrets Manager."
+          },
+          {
+            id: "aws-2",
+            domain: "d1",
+            prompt: "An organization manages 45 AWS accounts using AWS Organizations. The security team must ensure that no IAM user or role in any member account—including account root users—can disable AWS CloudTrail or delete S3 access logs, even if an administrator has AdministratorAccess. What should the solutions architect implement?",
+            options: [
+              { text: "Attach a Service Control Policy (SCP) at the Organization root denying cloudtrail:StopLogging, cloudtrail:DeleteTrail, and s3:DeleteObject on the log bucket.", correct: true, reason: "SCPs set the maximum permission guardrail across all member accounts in AWS Organizations, overriding even local AdministratorAccess and root users." },
+              { text: "Attach an IAM Permissions Boundary to all IAM roles across every member account denying CloudTrail modifications.", correct: false, reason: "Permissions Boundaries must be attached individually to every IAM principal and do not restrict the AWS account root user." },
+              { text: "Enable AWS Config managed rules across all accounts to automatically remediate disabled CloudTrail trails.", correct: false, reason: "AWS Config detects and remediates after the fact, rather than preventatively blocking the action before it occurs." },
+              { text: "Create an S3 Bucket Policy denying DeleteObject and apply an IAM inline policy to the Administrators group.", correct: false, reason: "An administrator with AdministratorAccess can detach inline IAM policies or modify bucket policies unless restricted by an SCP." }
+            ],
+            ruleOfThumb: "Preventative guardrails across AWS Organizations accounts (including root) = Service Control Policies (SCPs)."
+          },
+          {
+            id: "aws-3",
+            domain: "d1",
+            prompt: "A healthcare analytics workload runs on EC2 instances in a private subnet with no internet gateway or NAT gateway attached to the VPC. The application must read and write sensitive objects to Amazon S3 while ensuring traffic never traverses the public internet and only authorized VPC resources can access the bucket. Which combination of actions satisfies these requirements?",
+            options: [
+              { text: "Create a Gateway VPC Endpoint for Amazon S3 and add a bucket policy conditioning access on aws:SourceVpce.", correct: true, reason: "An S3 Gateway Endpoint routes traffic privately over the AWS backbone without a NAT Gateway, and aws:SourceVpce restricts bucket access exclusively to that endpoint." },
+              { text: "Create an Interface VPC Endpoint (AWS PrivateLink) for S3 and attach a security group allowing outbound HTTPS.", correct: false, reason: "While Interface Endpoints work for on-premises/peered access, Gateway Endpoints are free and standard for intra-VPC S3 access, and without a bucket policy the bucket remains reachable externally." },
+              { text: "Attach an Egress-Only Internet Gateway to the private subnet and restrict S3 access using aws:SourceIp.", correct: false, reason: "Egress-Only Internet Gateways are only for IPv6 outbound traffic and still route over the public internet." },
+              { text: "Configure an AWS Transit Gateway peering attachment to S3 and enable S3 Block Public Access.", correct: false, reason: "Transit Gateway does not peer directly with Amazon S3; S3 is reached privately via VPC Endpoints." }
+            ],
+            ruleOfThumb: "Private S3/DynamoDB access inside a VPC with zero data transfer cost = Gateway VPC Endpoint + aws:SourceVpce condition."
+          },
+          {
+            id: "aws-4",
+            domain: "d1",
+            prompt: "A public-facing static website is hosted in a private Amazon S3 bucket and delivered globally through Amazon CloudFront. Security auditing requires ensuring users cannot bypass CloudFront to access S3 directly, while supporting Server-Side Encryption with AWS KMS (SSE-KMS) on the S3 objects. Which configuration should be used?",
+            options: [
+              { text: "Configure CloudFront Origin Access Control (OAC), restrict the S3 bucket policy to the CloudFront distribution ARN, and grant the CloudFront service principal kms:Decrypt.", correct: true, reason: "Origin Access Control (OAC) is AWS's recommended successor to OAI and supports SSE-KMS encrypted S3 buckets natively." },
+              { text: "Configure CloudFront Origin Access Identity (OAI) and enable S3 static website hosting on the bucket.", correct: false, reason: "Legacy OAI does not support SSE-KMS encrypted objects, and S3 static website endpoints do not support OAI/OAC." },
+              { text: "Make the S3 bucket public and add a custom Referer header check in the S3 bucket policy.", correct: false, reason: "Custom Referer headers can be spoofed and violate the requirement to keep the bucket private and prevent direct access." },
+              { text: "Place an Application Load Balancer in front of S3 with AWS WAF attached.", correct: false, reason: "An ALB cannot directly target an S3 bucket as an origin; CloudFront with OAC is the native architecture." }
+            ],
+            ruleOfThumb: "Private S3 origin behind CloudFront (especially with SSE-KMS) = Origin Access Control (OAC)."
+          },
+          {
+            id: "aws-5",
+            domain: "d2",
+            prompt: "An e-commerce order processing platform uses an Auto Scaling group of EC2 instances behind an ALB. During flash sales, sudden spikes in incoming orders overwhelm the backend database, causing HTTP 504 timeouts and lost order requests. How should the architect redesign the ingestion layer for maximum resilience?",
+            options: [
+              { text: "Decouple order ingestion using an Amazon SQS queue and scale backend worker EC2 instances based on ApproximateNumberOfMessagesVisible.", correct: true, reason: "SQS buffers sudden traffic bursts so no orders are dropped, and target-tracking scaling on queue depth scales workers smoothly." },
+              { text: "Increase the ALB idle timeout to 300 seconds and switch the Auto Scaling policy to scale based on network-in metrics.", correct: false, reason: "Increasing timeouts does not prevent database saturation or dropped requests during extreme spikes." },
+              { text: "Replace the ALB with a Network Load Balancer (NLB) and enable sticky sessions.", correct: false, reason: "NLB forwards TCP traffic faster but still passes the full surge directly to the overwhelmed database." },
+              { text: "Enable Multi-AZ on the Amazon RDS database and add two Read Replicas.", correct: false, reason: "Multi-AZ is for failover high availability, and Read Replicas do not absorb write-heavy order ingestion bursts." }
+            ],
+            ruleOfThumb: "Spike buffering + zero message loss + decoupled workers = Amazon SQS + Auto Scaling on queue depth."
+          },
+          {
+            id: "aws-6",
+            domain: "d2",
+            prompt: "A mission-critical financial ledger runs on Amazon RDS for PostgreSQL in us-east-1. Regulatory rules require a Recovery Point Objective (RPO) of less than 5 minutes and a Recovery Time Objective (RTO) of less than 15 minutes in us-west-2 in the event of a regional outage. Which database architecture meets these targets?",
+            options: [
+              { text: "Migrate to Amazon Aurora PostgreSQL with Aurora Global Database configured to replicate to us-west-2.", correct: true, reason: "Aurora Global Database uses storage-level replication with typical RPO under 1 second and cross-region promotion (RTO) under 1 minute." },
+              { text: "Enable RDS Multi-AZ deployment in us-east-1 and copy automated snapshots to us-west-2 every hour.", correct: false, reason: "Multi-AZ only protects within a single region, and hourly snapshot copies violate the <5 minute RPO requirement." },
+              { text: "Deploy RDS PostgreSQL with a cross-region Read Replica in us-west-2 and configure Route 53 weighted routing.", correct: false, reason: "Standard RDS cross-region Read Replicas rely on asynchronous physical/logical replication that can lag under heavy writes and require manual promotion." },
+              { text: "Use AWS Backup to replicate RDS backups continuously to us-west-2 and restore on demand during a disaster.", correct: false, reason: "Restoring a full RDS instance from backup typically takes 20–60+ minutes, exceeding the <15 minute RTO." }
+            ],
+            ruleOfThumb: "Cross-region relational DB with RPO < 1s and RTO < 1m = Amazon Aurora Global Database."
+          },
+          {
+            id: "aws-7",
+            domain: "d2",
+            prompt: "A manufacturing company has 60 branch offices across Europe that need encrypted mesh connectivity both to three central AWS VPCs in eu-central-1 and to each other over their existing internet connections. Which AWS networking solution provides centralized routing and simplified branch-to-branch VPN management?",
+            options: [
+              { text: "Deploy an AWS Transit Gateway with VPN attachments and enable AWS CloudWAN or Transit Gateway Connect / Site-to-Site VPN routing.", correct: true, reason: "AWS Transit Gateway acts as a regional cloud router supporting hub-and-spoke and branch-to-branch routing across VPCs and Site-to-Site VPNs." },
+              { text: "Create full-mesh VPC Peering connections between the three VPCs and attach a Virtual Private Gateway (VGW) to each VPC.", correct: false, reason: "VPC Peering is non-transitive, meaning VPN traffic entering one VPC via VGW cannot route to peered VPCs or other branches." },
+              { text: "Establish an AWS Direct Connect connection from each of the 60 branch offices to eu-central-1.", correct: false, reason: "Provisioning 60 dedicated Direct Connect circuits over existing internet lines is impossible and cost-prohibitive." },
+              { text: "Deploy an AWS Client VPN endpoint in each VPC and configure static routes.", correct: false, reason: "Client VPN is designed for individual remote user laptops, not site-to-site branch office mesh networking." }
+            ],
+            ruleOfThumb: "Transitive hub-and-spoke routing across multiple VPCs and dozens of VPN branches = AWS Transit Gateway."
+          },
+          {
+            id: "aws-8",
+            domain: "d2",
+            prompt: "A stateful legacy monolithic application stores user session files on a local directory (/var/app/sessions) and cannot be refactored to use ElastiCache or DynamoDB. The company wants to run the application across multiple EC2 instances in three Availability Zones behind an ALB with high availability. What should the architect recommend?",
+            options: [
+              { text: "Mount an Amazon EFS file system using Regional storage class onto /var/app/sessions across all EC2 instances.", correct: true, reason: "Amazon EFS provides POSIX-compliant shared file storage concurrently accessible across multiple AZs without code refactoring." },
+              { text: "Attach a Multi-Attach io2 Amazon EBS volume to all EC2 instances across the three Availability Zones.", correct: false, reason: "EBS volumes (including Multi-Attach) are restricted to a single Availability Zone and lack a cluster-aware filesystem out of the box." },
+              { text: "Store /var/app/sessions on an Amazon FSx for Windows File Server Single-AZ deployment.", correct: false, reason: "Linux paths (/var/app/sessions) require POSIX/NFS semantics (EFS), and Single-AZ lacks multi-AZ resilience." },
+              { text: "Sync /var/app/sessions to an Amazon S3 bucket every minute using aws s3 sync.", correct: false, reason: "Periodic S3 sync introduces race conditions, file-locking failures, and stale session reads across concurrent nodes." }
+            ],
+            ruleOfThumb: "Shared POSIX file system across Linux EC2 instances in multiple AZs = Amazon EFS."
+          },
+          {
+            id: "aws-9",
+            domain: "d3",
+            prompt: "A high-frequency telemetry ingestion service runs on a fleet of Linux EC2 instances that process millions of small UDP packets per second. The architecture requires ultra-low network latency, static IP addresses for firewall allowlisting, and preservation of the client source IP address without extra headers. Which load balancer should be used?",
+            options: [
+              { text: "Network Load Balancer (NLB)", correct: true, reason: "NLB operates at Layer 4, handles millions of TCP/UDP requests per second with ultra-low latency, provides static Elastic IPs per AZ, and preserves source IP natively." },
+              { text: "Application Load Balancer (ALB)", correct: false, reason: "ALB operates at Layer 7 (HTTP/HTTPS only), does not support UDP, and passes client IPs via X-Forwarded-For headers." },
+              { text: "Gateway Load Balancer (GWLB)", correct: false, reason: "GWLB uses GENEVE encapsulation on port 6081 to route traffic through third-party virtual security appliances (firewalls/IDS)." },
+              { text: "Amazon CloudFront with Anycast static IPs", correct: false, reason: "CloudFront is an HTTP/HTTPS CDN and does not proxy arbitrary raw UDP telemetry streams." }
+            ],
+            ruleOfThumb: "Layer 4 (TCP/UDP), ultra-low latency, static IPs, native source IP preservation = Network Load Balancer (NLB)."
+          },
+          {
+            id: "aws-10",
+            domain: "d3",
+            prompt: "A global gaming leaderboard application experiences sub-millisecond read latency requirements at peaks of 2 million requests per second. Data consists of simple key-value player scores stored in Amazon DynamoDB. Which enhancement ensures consistent microsecond-to-millisecond read performance without rewriting application logic?",
+            options: [
+              { text: "Deploy an Amazon DynamoDB Accelerator (DAX) cluster in front of the DynamoDB table.", correct: true, reason: "DAX is an in-memory, API-compatible write-through cache specifically built for DynamoDB that reduces read latency from milliseconds to microseconds." },
+              { text: "Configure DynamoDB Global Tables across five AWS regions.", correct: false, reason: "Global Tables provide multi-region active-active replication and local regional latency, not microsecond in-memory caching." },
+              { text: "Enable DynamoDB Auto Scaling with 100,000 provisioned Read Capacity Units (RCUs).", correct: false, reason: "Increasing RCUs prevents throttling but does not drop single-digit millisecond latency down to microseconds." },
+              { text: "Place Amazon CloudFront in front of DynamoDB Streams.", correct: false, reason: "DynamoDB Streams captures item-level change events for asynchronous triggers, not synchronous leaderboard queries." }
+            ],
+            ruleOfThumb: "Microsecond read caching with DynamoDB API compatibility = DynamoDB Accelerator (DAX)."
+          },
+          {
+            id: "aws-11",
+            domain: "d3",
+            prompt: "A genomics research team runs tightly coupled High Performance Computing (HPC) MPI simulations across 64 Linux EC2 instances. Nodes must exchange large intermediate matrices with minimal network jitter and maximum internode bandwidth. Which EC2 placement and networking configuration delivers the highest throughput?",
+            options: [
+              { text: "Launch compute-optimized instances in a Cluster placement group with Elastic Fabric Adapter (EFA) enabled.", correct: true, reason: "Cluster placement groups pack instances close together in a single AZ, and EFA bypasses the OS kernel for low-jitter MPI communication." },
+              { text: "Launch instances in a Spread placement group across multiple Availability Zones with Enhanced Networking (ENA).", correct: false, reason: "Spread placement groups separate instances across distinct hardware racks (and AZs), increasing latency and lowering internode bandwidth." },
+              { text: "Launch instances in a Partition placement group with multiple Elastic Network Interfaces (ENIs) attached.", correct: false, reason: "Partition placement groups are designed for large distributed/replicated workloads like HDFS, HBase, and Cassandra, not tightly coupled HPC." },
+              { text: "Deploy instances across Auto Scaling groups with Placement Group set to null and jumbo frames enabled.", correct: false, reason: "Without a Cluster placement group and EFA, instances may sit far apart in the data center, degrading MPI performance." }
+            ],
+            ruleOfThumb: "Tightly coupled HPC/MPI = Cluster Placement Group + Elastic Fabric Adapter (EFA)."
+          },
+          {
+            id: "aws-12",
+            domain: "d3",
+            prompt: "A media company stores 80 TB of video assets in an Amazon S3 bucket in us-east-1. Journalists across Tokyo, London, and Sydney upload 5 GB raw footage files daily and complain about slow upload speeds over long-haul internet links. How can the architect accelerate file uploads directly to the central S3 bucket?",
+            options: [
+              { text: "Enable Amazon S3 Transfer Acceleration on the bucket and update clients to use the s3-accelerate endpoint.", correct: true, reason: "S3 Transfer Acceleration routes uploads through the nearest CloudFront edge location over AWS's optimized backbone network to S3." },
+              { text: "Configure S3 Cross-Region Replication (CRR) from regional buckets to us-east-1.", correct: false, reason: "CRR requires managing multiple regional buckets and still introduces replication delay and duplicate storage costs." },
+              { text: "Enable S3 Multi-Region Access Points with S3 Intelligent-Tiering.", correct: false, reason: "Multi-Region Access Points route across multiple buckets; for accelerating uploads into a single central bucket, S3 Transfer Acceleration is purpose-built." },
+              { text: "Attach an AWS Global Accelerator endpoint directly to the S3 bucket.", correct: false, reason: "AWS Global Accelerator targets ALB, NLB, or EC2 endpoints—not S3 buckets directly." }
+            ],
+            ruleOfThumb: "Fast global uploads/downloads into a single central S3 bucket over edge locations = S3 Transfer Acceleration."
+          },
+          {
+            id: "aws-13",
+            domain: "d4",
+            prompt: "A data science team runs nightly batch video-transcoding jobs using containerized workers on Amazon ECS. Each job takes 8 minutes to complete, is stateless, and can be safely retried from the last checkpoint if interrupted. Which compute strategy minimizes cost by up to 70–90% while maintaining reliable completion?",
+            options: [
+              { text: "Run ECS tasks on AWS Fargate Spot capacity providers with SQS-backed job retries.", correct: true, reason: "Fargate Spot offers up to 70% discount for fault-tolerant, interruptible containerized tasks with zero EC2 cluster management." },
+              { text: "Purchase 3-year All Upfront EC2 Reserved Instances sized for the peak nightly batch concurrency.", correct: false, reason: "Paying 24/7 for Reserved Instances that sit idle outside the nightly batch window wastes significant budget." },
+              { text: "Run the workers on On-Demand EC2 instances inside a dedicated tenancy VPC.", correct: false, reason: "On-Demand instances with Dedicated Tenancy carry the highest hourly price." },
+              { text: "Use AWS Lambda functions with 10 GB memory and 15-minute timeout triggered synchronously by API Gateway.", correct: false, reason: "API Gateway has a hard 29-second integration timeout, so 8-minute synchronous calls will fail." }
+            ],
+            ruleOfThumb: "Stateless, interruptible batch/container workloads = EC2 Spot or Fargate Spot."
+          },
+          {
+            id: "aws-14",
+            domain: "d4",
+            prompt: "A compliance archive in Amazon S3 holds 400 TB of healthcare imaging files. Data is accessed frequently during the first 30 days, rarely accessed between days 31 and 180 (but must be retrievable within milliseconds when requested), and must be retained for 7 years with retrieval times of 3–5 hours acceptable after day 180. Which S3 Lifecycle policy is most cost-effective?",
+            options: [
+              { text: "Transition to S3 Standard-IA at day 30, and transition to S3 Glacier Flexible Retrieval at day 180.", correct: true, reason: "S3 Standard-IA provides millisecond retrieval for infrequent access (days 30–180), and Glacier Flexible Retrieval offers low-cost archive storage with 3–5 hour standard retrieval after day 180." },
+              { text: "Transition to S3 Glacier Instant Retrieval at day 30, and transition to S3 Glacier Deep Archive at day 180.", correct: false, reason: "Glacier Deep Archive has a standard retrieval time of 12 hours (bulk 48 hours), failing the 3–5 hour retrieval requirement." },
+              { text: "Enable S3 Intelligent-Tiering across the entire bucket for all 7 years.", correct: false, reason: "Intelligent-Tiering incurs per-object monitoring fees and does not automatically move objects to Glacier Flexible Retrieval unless configured." },
+              { text: "Transition to S3 One Zone-IA at day 30 and keep objects there for 7 years.", correct: false, reason: "One Zone-IA stores data in a single AZ (risking loss in an AZ disaster) and costs significantly more than Glacier Flexible Retrieval for long-term archives." }
+            ],
+            ruleOfThumb: "Millisecond retrieval = Standard-IA / Glacier Instant; 3–5 hr retrieval = Glacier Flexible; 12 hr = Glacier Deep Archive."
+          },
+          {
+            id: "aws-15",
+            domain: "d4",
+            prompt: "An engineering department runs 35 AWS accounts with steady-state EC2, Fargate, and Lambda compute workloads across multiple regions. Leadership wants maximum cost savings on compute while retaining the flexibility to switch instance families (e.g., from m5 to c6i or Graviton) and move workloads across regions over the next 3 years. What should they purchase?",
+            options: [
+              { text: "A 3-year Compute Savings Plan purchased in the AWS Organizations management account with Savings Plan sharing enabled.", correct: true, reason: "Compute Savings Plans provide up to 66% savings and automatically apply across EC2 instance families, sizes, OS, regions, Fargate, and Lambda." },
+              { text: "A 3-year EC2 Instance Savings Plan scoped to us-east-1.", correct: false, reason: "EC2 Instance Savings Plans lock you into a specific instance family and region, and do not cover Fargate or Lambda." },
+              { text: "Standard 3-year EC2 Reserved Instances in each individual member account.", correct: false, reason: "Standard RIs lock instance family/region, exclude Fargate/Lambda, and fragment utilization if not pooled." },
+              { text: "Spot Instances for all steady-state production databases and stateful workloads.", correct: false, reason: "Spot Instances can be reclaimed with 2 minutes notice and are unsuitable for stateful steady-state databases." }
+            ],
+            ruleOfThumb: "Cross-family + cross-region + EC2/Fargate/Lambda flexibility = Compute Savings Plan."
+          },
+          {
+            id: "aws-16",
+            domain: "d4",
+            prompt: "A data warehouse on Amazon Redshift processes daily ETL queries for 4 hours every morning and sits completely idle for the remaining 20 hours of the day. The company wants to minimize costs without losing schema metadata or data between runs. Which approach is best?",
+            options: [
+              { text: "Migrate to Amazon Redshift Serverless, which automatically scales compute (RPUs) down to zero during idle periods.", correct: true, reason: "Redshift Serverless charges only for the RPU-seconds used during active query execution while persisting data in managed storage." },
+              { text: "Keep a provisioned dc2.large cluster running 24/7 and enable Concurrency Scaling.", correct: false, reason: "Running a provisioned cluster 24/7 incurs full hourly compute charges during the 20 idle hours." },
+              { text: "Take a manual snapshot every morning, terminate the cluster, and restore it before each ETL run.", correct: false, reason: "Deleting and restoring clusters daily introduces high operational complexity and slow startup times compared to Redshift Serverless." },
+              { text: "Switch the Redshift cluster to Multi-AZ mode with Reserved Nodes.", correct: false, reason: "Reserved Nodes still charge for all 24 hours when the workload only runs 16% of the day." }
+            ],
+            ruleOfThumb: "Intermittent/spiky data warehouse analytics with long idle windows = Amazon Redshift Serverless."
+          }
+        ],
+        flashcards: [
+          { id: "af-1", domain: "d1", front: "SCP vs. IAM Permissions Boundary", back: "SCPs restrict ALL principals (including root) across AWS Organizations accounts. Permissions Boundaries restrict specific IAM users/roles within a single account and do NOT affect the root user." },
+          { id: "af-2", domain: "d1", front: "CloudFront OAI vs. OAC", back: "Origin Access Control (OAC) is the modern standard for securing private S3 origins behind CloudFront. Unlike legacy OAI, OAC natively supports SSE-KMS encrypted buckets and dynamic requests (PUT/POST)." },
+          { id: "af-3", domain: "d1", front: "Gateway Endpoint vs. Interface Endpoint", back: "Gateway Endpoints (free) support ONLY Amazon S3 and DynamoDB via route table entries. Interface Endpoints (AWS PrivateLink, ENI-based, hourly + data cost) support almost all other AWS services and on-prem access." },
+          { id: "af-4", domain: "d1", front: "Secrets Manager vs. SSM Parameter Store", back: "Secrets Manager offers built-in automatic password rotation (native RDS/Redshift/DocumentDB) and cross-account sharing ($0.40/secret/mo). Parameter Store Standard is free for hierarchical config/secrets without native auto-rotation." },
+          { id: "af-5", domain: "d2", front: "RDS Multi-AZ vs. Read Replicas", back: "Multi-AZ = Synchronous replication to standby in another AZ for High Availability & automatic failover (no read traffic). Read Replicas = Asynchronous replication for read scaling & cross-region DR promotion." },
+          { id: "af-6", domain: "d2", front: "SQS Standard vs. FIFO", back: "Standard: Unlimited throughput, at-least-once delivery, best-effort ordering. FIFO: Up to 3,000 msg/s (with batching) or 70,000+ (high-throughput mode), exactly-once processing, strict ordering." },
+          { id: "af-7", domain: "d2", front: "Disaster Recovery: Pilot Light vs. Warm Standby", back: "Pilot Light: Core data/DB replicated live, compute off/minimal until failover (RTO ~10s of mins). Warm Standby: Scaled-down full stack always running live, scaled up on failover (RTO ~mins)." },
+          { id: "af-8", domain: "d2", front: "AWS DataSync vs. Snowball Edge", back: "DataSync: Online accelerated network transfer (up to 10 Gbps) between on-prem NFS/SMB and S3/EFS/FSx. Snowball Edge: Offline physical device transfer for TBs/PBs when bandwidth is limited (<100 Mbps)." },
+          { id: "af-9", domain: "d3", front: "ALB vs. NLB vs. GWLB", back: "ALB = Layer 7 HTTP/HTTPS/gRPC, path/host routing, WAF integration. NLB = Layer 4 TCP/UDP, millions of RPS, static IPs, source IP preserved. GWLB = Layer 3/4 GENEVE (port 6081) for inline security appliances." },
+          { id: "af-10", domain: "d3", front: "EBS gp3 vs. io2 Block Express", back: "gp3 = General purpose SSD, baseline 3,000 IOPS / 125 MB/s free, scales to 16,000 IOPS independently of storage size. io2 Block Express = Sub-millisecond latency, up to 256,000 IOPS, Multi-Attach support." },
+          { id: "af-11", domain: "d3", front: "Placement Groups: Cluster vs. Spread vs. Partition", back: "Cluster = Single AZ, lowest latency/highest throughput (HPC). Spread = Separate racks across AZs, max 7 instances/AZ (critical nodes). Partition = Logical hardware partitions for HDFS/Kafka/Cassandra." },
+          { id: "af-12", domain: "d3", front: "Global Accelerator vs. CloudFront", back: "Global Accelerator = 2 Anycast static IPs routing TCP/UDP over AWS edge network to ALB/NLB/EC2 (non-HTTP, gaming, VoIP, static IP requirements). CloudFront = Layer 7 edge caching for HTTP/HTTPS & video." },
+          { id: "af-13", domain: "d4", front: "S3 Glacier Retrieval Tiers", back: "Glacier Instant Retrieval: Milliseconds. Glacier Flexible Retrieval: Expedited (1–5 min), Standard (3–5 hr), Bulk (5–12 hr). Glacier Deep Archive: Standard (12 hr), Bulk (48 hr), 180-day minimum storage." },
+          { id: "af-14", domain: "d4", front: "Compute Savings Plan vs. EC2 Instance Savings Plan", back: "Compute SP: Up to 66% off, flexible across EC2 families, regions, OS, Fargate, and Lambda. EC2 Instance SP: Up to 72% off, locked to a specific instance family and region." },
+          { id: "af-15", domain: "d4", front: "NAT Gateway vs. Gateway VPC Endpoint Cost", back: "Routing S3/DynamoDB traffic through a NAT Gateway incurs $0.045/GB data processing fees. Adding a free Gateway VPC Endpoint bypasses the NAT Gateway completely." },
+          { id: "af-16", domain: "d4", front: "Redshift Provisioned vs. Serverless", back: "Provisioned = Best for predictable 24/7 analytical workloads with Reserved Nodes. Serverless = Best for intermittent, spiky, or unpredictable BI workloads (scales RPUs to zero when idle)." }
+        ],
+        cheatSheets: [
+          {
+            title: "Compute & Load Balancing Decision Matrix",
+            headers: ["Scenario / Requirement", "AWS Service", "Key Exam Trigger"],
+            rows: [
+              ["HTTP/HTTPS routing by URL path, host header, or JWT auth", "Application Load Balancer (ALB)", "Layer 7 + AWS WAF support"],
+              ["Raw TCP/UDP, static IPs, millions of RPS, source IP preserved", "Network Load Balancer (NLB)", "Layer 4 + ultra-low latency"],
+              ["Inline third-party firewall / IDS / IPS inspection", "Gateway Load Balancer (GWLB)", "GENEVE protocol on UDP port 6081"],
+              ["Interruptible stateless batch containers (no EC2 mgmt)", "AWS Fargate Spot", "Up to 70% cost reduction"],
+              ["Microsecond DynamoDB read latency without app rewrite", "DynamoDB Accelerator (DAX)", "In-memory write-through cache"]
+            ]
+          },
+          {
+            title: "Storage & Database Selection Guide",
+            headers: ["Requirement", "Recommended Service", "Why Other Options Fail"],
+            rows: [
+              ["Shared POSIX file system across Linux EC2s in multiple AZs", "Amazon EFS", "EBS is single-AZ; S3 is object storage"],
+              ["Managed Windows SMB file share with Active Directory", "Amazon FSx for Windows File Server", "EFS is NFS/Linux only"],
+              ["Cross-region relational DB with RPO < 1s & RTO < 1m", "Amazon Aurora Global Database", "Standard RDS snapshots/replicas have higher lag"],
+              ["Archive storage with 3–5 hour retrieval time", "S3 Glacier Flexible Retrieval", "Deep Archive takes 12+ hours"]
+            ]
+          }
+        ]
+      },
+      terraform: {
+        id: "terraform",
+        label: "Terraform Associate",
+        fullName: "HashiCorp Certified: Terraform Associate (003 / 004)",
+        passScore: 70,
+        scaleMin: 0,
+        scaleMax: 100,
+        passScaled: 70,
+        accent: "purple",
+        domains: [
+          { id: "t1", name: "IaC Concepts & Terraform Workflow", weight: 25 },
+          { id: "t2", name: "Terraform State & Remote Backends", weight: 25 },
+          { id: "t3", name: "Configuration, Modules & Expressions", weight: 30 },
+          { id: "t4", name: "CLI Operations, Drift & HCP Terraform", weight: 20 }
+        ],
+        questions: [
+          {
+            id: "tf-1",
+            domain: "t1",
+            prompt: "A DevOps team adds a new community provider (hashicorp/random) to an existing Terraform working directory. When they immediately run 'terraform plan', Terraform fails with an error stating that the required provider plugin is not installed. Which command resolves this issue?",
+            options: [
+              { text: "terraform init", correct: true, reason: "'terraform init' initializes the working directory, downloads required provider plugins and modules, and configures the backend." },
+              { text: "terraform validate", correct: false, reason: "'terraform validate' checks syntax and internal consistency locally, requiring providers to already be initialized." },
+              { text: "terraform refresh", correct: false, reason: "'terraform refresh' updates state against real infrastructure and requires initialized provider plugins." },
+              { text: "terraform providers lock", correct: false, reason: "'terraform providers lock' updates the .terraform.lock.hcl dependency lock file hashes, rather than installing plugins into .terraform/." }
+            ],
+            ruleOfThumb: "Added a new provider, module, or backend block? Always run 'terraform init' first."
+          },
+          {
+            id: "tf-2",
+            domain: "t1",
+            prompt: "Why should a team commit the '.terraform.lock.hcl' file to their Git repository while excluding the '.terraform/' directory in '.gitignore'?",
+            options: [
+              { text: "'.terraform.lock.hcl' pins exact provider versions and cryptographic checksums across OS architectures for reproducible runs, whereas '.terraform/' contains large platform-specific binaries.", correct: true, reason: "The dependency lock file guarantees every engineer and CI runner installs the exact verified provider versions without bloating Git with compiled binaries." },
+              { text: "'.terraform.lock.hcl' stores the encrypted remote state lock ID so two CI pipelines cannot run concurrently.", correct: false, reason: "State locking is handled dynamically by the remote backend (such as DynamoDB or S3 lockfile), not by .terraform.lock.hcl." },
+              { text: "'.terraform.lock.hcl' caches sensitive input variable defaults so teammates do not need a terraform.tfvars file.", correct: false, reason: "The lock file contains only provider version constraints and checksums, never variable values." },
+              { text: "Terraform fails to run 'terraform init' unless '.terraform.lock.hcl' is pulled from Git first.", correct: false, reason: "If no lock file exists, 'terraform init' generates one; committing it ensures consistent versions across environments." }
+            ],
+            ruleOfThumb: "Commit '.terraform.lock.hcl' (provider version/checksum lock); ignore '.terraform/' (downloaded plugin binaries)."
+          },
+          {
+            id: "tf-3",
+            domain: "t2",
+            prompt: "Multiple engineers run Terraform against a shared AWS staging environment using an Amazon S3 backend. Occasionally, two GitHub Actions workflows run 'terraform apply' simultaneously, corrupting the state file. How do you enforce state locking on an S3 backend?",
+            options: [
+              { text: "Configure S3 native state locking ('use_lockfile = true' in Terraform >= 1.10) or attach a DynamoDB table with a primary key named 'LockID'.", correct: true, reason: "S3 backends support state locking via DynamoDB ('dynamodb_table' with partition key 'LockID' of type String) and natively via S3 conditional writes ('use_lockfile = true')." },
+              { text: "Enable S3 Object Lock in Compliance mode on the state bucket.", correct: false, reason: "S3 Object Lock prevents object deletion/overwriting for WORM compliance and will break Terraform's ability to update state." },
+              { text: "Run 'terraform force-unlock' at the start of every CI/CD pipeline job.", correct: false, reason: "Running force-unlock automatically defeats locking protection and increases the risk of concurrent state corruption." },
+              { text: "Add 'prevent_destroy = true' inside the terraform backend \"s3\" block.", correct: false, reason: "'prevent_destroy' is a resource lifecycle meta-argument, not a valid backend configuration setting." }
+            ],
+            ruleOfThumb: "S3 state locking requires DynamoDB partition key 'LockID' (String) or 'use_lockfile = true'."
+          },
+          {
+            id: "tf-4",
+            domain: "t2",
+            prompt: "A platform engineer writes a resource 'aws_db_instance.primary' whose master password is generated by 'random_password.db'. When inspecting the remote state file in S3, the engineer notices the plaintext password is stored inside the state JSON. Which statement accurately describes how Terraform handles sensitive values in state?",
+            options: [
+              { text: "Marking a variable or output 'sensitive = true' redacts it from CLI output, but Terraform state STILL stores the value in plaintext—so the remote backend must be encrypted and access-controlled.", correct: true, reason: "Terraform requires the actual values in state to detect drift and manage resources; 'sensitive = true' only suppresses terminal display." },
+              { text: "Setting 'sensitive = true' on the random_password resource automatically encrypts that attribute inside terraform.tfstate using AES-256.", correct: false, reason: "Terraform does not selectively encrypt individual attributes inside state files." },
+              { text: "Using 'ephemeral = true' or 'sensitive = true' prevents Terraform from writing the resource to state altogether.", correct: false, reason: "While Terraform 1.10+ introduced ephemeral resources for transient values, standard managed resources like random_password are always persisted in state." },
+              { text: "Terraform automatically strips all password attributes from state once 'terraform apply' finishes.", correct: false, reason: "Terraform retains resource attributes in state to compare desired vs. current configuration on future plans." }
+            ],
+            ruleOfThumb: "'sensitive = true' hides values in CLI output ONLY—Terraform state always stores values in plaintext, so encrypt and lock down your backend."
+          },
+          {
+            id: "tf-5",
+            domain: "t2",
+            prompt: "A team uses a single Terraform configuration directory to deploy identical infrastructure to 'dev', 'qa', and 'prod' using Terraform CLI workspaces ('terraform workspace new prod'). Where does Terraform store the state file for the 'prod' workspace when using an S3 backend?",
+            options: [
+              { text: "Inside the same S3 bucket under the prefix 'env:/prod/<key>'.", correct: true, reason: "For named workspaces (other than 'default'), the S3 backend stores state at 'env:/<workspace_name>/<key>' inside the configured bucket." },
+              { text: "In a separate S3 bucket automatically created with the suffix '-prod'.", correct: false, reason: "Terraform workspaces never create new S3 buckets; they isolate state paths within the existing configured backend." },
+              { text: "On the local disk at '.terraform/workspaces/prod.tfstate'.", correct: false, reason: "Local workspace paths ('terraform.tfstate.d/') apply only when using the 'local' backend, not the 's3' backend." },
+              { text: "In a separate Git branch named 'tf-state-prod'.", correct: false, reason: "Terraform backends do not commit state files to Git branches." }
+            ],
+            ruleOfThumb: "CLI workspaces isolate state files within the same backend ('env:/<workspace>/<key>' in S3); use separate directories/backends when strict IAM blast-radius isolation is required."
+          },
+          {
+            id: "tf-6",
+            domain: "t3",
+            prompt: "An engineer wants to create three AWS S3 buckets from a map variable: var.buckets = { logs = \"app-logs-2026\", media = \"app-media-2026\", backups = \"app-backups-2026\" }. Later, the 'logs' entry is removed from the map. Why is 'for_each' preferred over 'count' for this resource?",
+            options: [
+              { text: "'for_each' addresses instances by map key (e.g., aws_s3_bucket.this[\"media\"]), so removing 'logs' destroys ONLY the 'logs' bucket without recreating 'media' or 'backups'.", correct: true, reason: "Unlike 'count' (which indexes by numeric position and shifts subsequent indices when an early element is removed), 'for_each' tracks resources by stable string keys." },
+              { text: "'count' cannot iterate over variables of type map or set in HCL.", correct: false, reason: "'count = length(keys(var.buckets))' can iterate numerically, but removing a key shifts indices and forces resource replacement." },
+              { text: "'for_each' provisions all three buckets in parallel, whereas 'count' provisions them sequentially one by one.", correct: false, reason: "Terraform builds the dependency graph and provisions independent instances in parallel regardless of whether 'count' or 'for_each' is used." },
+              { text: "'for_each' automatically enables versioning on every bucket created in the loop.", correct: false, reason: "'for_each' is a meta-argument for iteration and does not alter provider-specific resource defaults." }
+            ],
+            ruleOfThumb: "Use 'for_each' (map/set keys) whenever removing an item from the middle shouldn't destroy and recreate subsequent resources."
+          },
+          {
+            id: "tf-7",
+            domain: "t3",
+            prompt: "A senior engineer refactors a monolithic Terraform root module by moving 'aws_security_group.web' into a child module 'module.network.aws_security_group.web'. How should the engineer update Terraform's state cleanly in code without destroying and recreating the live security group?",
+            options: [
+              { text: "Add a declarative 'moved' block specifying 'from = aws_security_group.web' and 'to = module.network.aws_security_group.web', then run 'terraform plan' and 'apply'.", correct: true, reason: "The 'moved' block (Terraform 1.1+) tracks resource address refactoring declaratively in HCL so Terraform updates state in-place without recreation or manual CLI state commands." },
+              { text: "Add a 'lifecycle { ignore_changes = all }' block to the new module resource.", correct: false, reason: "'ignore_changes' ignores attribute drift on an already-tracked resource; it does not map an old state address to a new one." },
+              { text: "Delete the resource from state using 'terraform state rm' and let 'terraform apply' recreate it.", correct: false, reason: "Removing from state without importing or moving will cause Terraform to create a duplicate resource or fail on naming conflicts." },
+              { text: "Run 'terraform taint module.network.aws_security_group.web' before applying.", correct: false, reason: "Tainting marks a resource for forced destruction and recreation, which is the exact opposite of the requirement." }
+            ],
+            ruleOfThumb: "Renaming resources or moving them into/out of modules without recreation = declarative 'moved' block."
+          },
+          {
+            id: "tf-8",
+            domain: "t3",
+            prompt: "A security policy mandates that an Application Load Balancer must never suffer downtime during certificate or listener updates—Terraform must always provision the replacement resource BEFORE destroying the old one. Which lifecycle block rule enforces this behavior?",
+            options: [
+              { text: "lifecycle { create_before_destroy = true }", correct: true, reason: "'create_before_destroy = true' reverses Terraform's default destroy-then-create replacement order so the new object is healthy before the old one is deleted." },
+              { text: "lifecycle { prevent_destroy = true }", correct: false, reason: "'prevent_destroy = true' causes Terraform to exit with an error if any plan attempts to destroy the resource, blocking updates entirely." },
+              { text: "lifecycle { replace_triggered_by = [aws_alb.main] }", correct: false, reason: "'replace_triggered_by' forces replacement when another referenced resource changes; it does not change the creation/destruction ordering." },
+              { text: "depends_on = [aws_alb.main]", correct: false, reason: "'depends_on' defines execution ordering between distinct resources, not replacement lifecycle ordering." }
+            ],
+            ruleOfThumb: "Zero-downtime replacement (new up before old down) = 'lifecycle { create_before_destroy = true }'."
+          },
+          {
+            id: "tf-9",
+            domain: "t3",
+            prompt: "A child module creates an Amazon VPC and outputs 'vpc_id'. Inside the root module, an EC2 subnet resource needs to reference that output value. Which HCL expression is syntactically valid?",
+            options: [
+              { text: "vpc_id = module.vpc.vpc_id", correct: true, reason: "Child module outputs are referenced from the parent module using the syntax 'module.<MODULE_NAME>.<OUTPUT_NAME>'." },
+              { text: "vpc_id = var.module.vpc.vpc_id", correct: false, reason: "'var.' is strictly for input variables declared in the current module, not child module outputs." },
+              { text: "vpc_id = data.module.vpc.vpc_id", correct: false, reason: "'data.' is only for data source blocks, not module outputs." },
+              { text: "vpc_id = output.vpc.vpc_id", correct: false, reason: "'output.' is not a valid reference prefix in HCL expressions." }
+            ],
+            ruleOfThumb: "Reference child module outputs with 'module.<module_instance_name>.<output_name>'."
+          },
+          {
+            id: "tf-10",
+            domain: "t4",
+            prompt: "An operations engineer manually modified a security group ingress rule in the AWS Console during a late-night incident. The next morning, the DevOps engineer wants to inspect drift between AWS and Terraform state, and update the configuration to match without changing the live AWS rule. Which workflow achieves this?",
+            options: [
+              { text: "Run 'terraform plan -refresh-only' to inspect the drift, then update the HCL code to match the live rule and verify 'terraform plan' shows no changes.", correct: true, reason: "'terraform plan -refresh-only' (replacing the deprecated 'terraform refresh') safely previews drift updates to state without modifying real infrastructure, allowing you to align HCL code." },
+              { text: "Run 'terraform apply' immediately without editing the HCL files.", correct: false, reason: "Running 'terraform apply' with the old HCL will overwrite and revert the manual emergency fix in AWS." },
+              { text: "Run 'terraform destroy -target=aws_security_group.app' and re-apply.", correct: false, reason: "Destroying a live production security group causes an immediate outage." },
+              { text: "Delete 'terraform.tfstate' and run 'terraform init'.", correct: false, reason: "Deleting state orphans all managed resources and causes Terraform to attempt creating duplicates." }
+            ],
+            ruleOfThumb: "Preview state drift safely without altering live infrastructure = 'terraform plan -refresh-only' / 'terraform apply -refresh-only'."
+          },
+          {
+            id: "tf-11",
+            domain: "t4",
+            prompt: "A team needs to bring an existing manually created AWS IAM role ('prod-eks-node-role') under Terraform management using a declarative, reviewable Pull Request workflow (Terraform >= 1.5) that also generates starter HCL code. Which feature should they use?",
+            options: [
+              { text: "Add an 'import' block with 'to = aws_iam_role.eks_node' and 'id = \"prod-eks-node-role\"', and run 'terraform plan -generate-config-out=generated.tf'.", correct: true, reason: "Declarative 'import' blocks allow importing existing resources during normal plan/apply cycles and can auto-generate HCL configuration with '-generate-config-out'." },
+              { text: "Use a 'data \"aws_iam_role\"' block and run 'terraform apply'.", correct: false, reason: "Data sources only read attributes of external resources; they do not bring the resource under Terraform lifecycle management." },
+              { text: "Add a 'moved' block pointing from the AWS ARN to 'aws_iam_role.eks_node'.", correct: false, reason: "'moved' blocks only remap resources that are already tracked in Terraform state." },
+              { text: "Run 'terraform init -import=prod-eks-node-role'.", correct: false, reason: "'-import' is not a valid flag for 'terraform init'." }
+            ],
+            ruleOfThumb: "Declarative PR-friendly import + code generation (TF 1.5+) = 'import' block + 'terraform plan -generate-config-out=...'."
+          },
+          {
+            id: "tf-12",
+            domain: "t4",
+            prompt: "An enterprise uses HCP Terraform (formerly Terraform Cloud) to govern 120 workspaces. Security requires automated policy checks—such as blocking any S3 bucket without encryption or any EC2 instance larger than 'm5.large'—to execute AFTER 'terraform plan' and BEFORE 'terraform apply'. Which HCP Terraform capability provides this?",
+            options: [
+              { text: "Sentinel or Open Policy Agent (OPA) Policy Sets enforced on workspaces.", correct: true, reason: "HCP Terraform runs Sentinel or OPA policy-as-code evaluations between the plan and apply phases with advisory, soft-mandatory, or hard-mandatory enforcement levels." },
+              { text: "Terraform 'validation' blocks inside 'variable' definitions.", correct: false, reason: "Input variable validation blocks only inspect user-supplied input variables before planning, not computed plan attributes or provider defaults." },
+              { text: "Private Module Registry version constraints.", correct: false, reason: "Module version constraints control which module release is downloaded, not resource attribute compliance on plans." },
+              { text: "HCP Terraform Run Tasks triggered only after 'terraform apply' completes.", correct: false, reason: "Post-apply checks run too late—after non-compliant infrastructure has already been provisioned." }
+            ],
+            ruleOfThumb: "Policy-as-code between Plan and Apply in HCP Terraform = Sentinel or OPA Policy Sets."
+          }
+        ],
+        flashcards: [
+          { id: "tf-f1", domain: "t1", front: "Core Terraform Workflow", back: "1. Write (author HCL) -> 2. Init (download providers/modules, configure backend) -> 3. Plan (preview execution plan) -> 4. Apply (provision/update infrastructure & state)." },
+          { id: "tf-f2", domain: "t1", front: "Implicit vs. Explicit Dependency", back: "Implicit: Referencing an attribute of another resource (e.g., aws_vpc.main.id). Explicit: Using the 'depends_on = [...]' meta-argument when no attribute reference exists." },
+          { id: "tf-f3", domain: "t1", front: ".terraform.lock.hcl vs. .terraform/", back: ".terraform.lock.hcl records exact provider versions & hashes (COMMIT to Git). .terraform/ holds downloaded plugin binaries and modules (DO NOT commit; add to .gitignore)." },
+          { id: "tf-f4", domain: "t2", front: "S3 Remote Backend State Locking", back: "Uses either S3 native conditional writes ('use_lockfile = true' in TF >= 1.10) or a DynamoDB table ('dynamodb_table') with primary partition key 'LockID' (type String)." },
+          { id: "tf-f5", domain: "t2", front: "sensitive = true in Variables & Outputs", back: "Redacts the value from CLI stdout/stderr logs ONLY. The value is STILL stored in plaintext inside terraform.tfstate—always encrypt your state backend and restrict IAM access." },
+          { id: "tf-f6", domain: "t2", front: "terraform_remote_state Data Source", back: "Allows one Terraform root module to read the root-level 'output' values exposed by another workspace's state file (read-only cross-stack sharing)." },
+          { id: "tf-f7", domain: "t3", front: "count vs. for_each", back: "count = Integer index (0, 1, 2); removing an item in the middle shifts indices and recreates subsequent resources. for_each = Map or Set of strings; tracks by stable key so removal affects only that key." },
+          { id: "tf-f8", domain: "t3", front: "dynamic Block", back: "Generates repeated nested blocks inside a resource (such as multiple 'ingress' rules inside 'aws_security_group') by iterating over a list or map." },
+          { id: "tf-f9", domain: "t3", front: "Lifecycle Meta-Arguments", back: "create_before_destroy (new up before old down), prevent_destroy (error if destroy planned), ignore_changes (ignore external drift on listed attributes), replace_triggered_by." },
+          { id: "tf-f10", domain: "t3", front: "Variable Precedence (Lowest to Highest)", back: "1. Env vars (TF_VAR_name) -> 2. terraform.tfvars -> 3. terraform.tfvars.json -> 4. *.auto.tfvars (lexical order) -> 5. -var and -var-file CLI flags (highest priority)." },
+          { id: "tf-f11", domain: "t4", front: "moved Block vs. import Block", back: "moved block = Refactoring resource addresses/modules already in state without recreation. import block = Bringing existing unmanaged cloud resources into state declaratively (supports -generate-config-out)." },
+          { id: "tf-f12", domain: "t4", front: "Replace a Resource Safely (Modern CLI)", back: "Use 'terraform apply -replace=\"aws_instance.web\"' instead of the deprecated 'terraform taint' command (which modified state outside a plan)." }
+        ],
+        cheatSheets: [
+          {
+            title: "Essential Terraform CLI Commands (003 / 004 Exam)",
+            headers: ["Command", "Purpose", "Exam Gotcha"],
+            rows: [
+              ["terraform init -upgrade", "Upgrades providers/modules within version constraints", "Updates .terraform.lock.hcl"],
+              ["terraform fmt -check -recursive", "Checks canonical HCL formatting across subdirectories", "Used in CI lint steps; returns non-zero exit if unformatted"],
+              ["terraform validate", "Validates syntax and attribute types locally", "Does NOT contact cloud APIs or inspect remote state"],
+              ["terraform plan -refresh-only", "Shows drift between live cloud and state file", "Replaces deprecated 'terraform refresh'"],
+              ["terraform apply -replace=ADDR", "Forces replacement of a specific resource in plan/apply", "Replaces deprecated 'terraform taint'"]
+            ]
+          },
+          {
+            title: "HCL Blocks & Meta-Arguments Quick Reference",
+            headers: ["Construct", "Syntax / Example", "Key Rule"],
+            rows: [
+              ["Provider Version Constraint", "version = \"~> 5.0\"", "Pessimistic constraint: allows >= 5.0.0 and < 6.0.0"],
+              ["Child Module Output Ref", "module.vpc.private_subnet_ids", "Must declare an 'output' block inside the child module"],
+              ["Splat Expression", "aws_instance.web[*].private_ip", "Returns a list of attributes from count-based resources"],
+              ["Sentinel Enforcement Levels", "advisory / soft-mandatory / hard-mandatory", "Hard-mandatory cannot be overridden even by admins"]
+            ]
+          }
+        ]
+      }
+    };
+
+    // Fisher-Yates unbiased shuffle
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    const DEFAULT_PROGRESS = {
+      dailyGoal: 10,
+      dailyCounts: {},
+      tracks: {
+        aws: { attempts: [], domainStats: {}, flashcardRatings: {}, flagged: [] },
+        terraform: { attempts: [], domainStats: {}, flashcardRatings: {}, flagged: [] }
+      }
+    };
+
+    const DEFAULT_GH_CONFIG = {
+      owner: "Avri-202",
+      repo: "cert-prep-progress",
+      path: "data/cert-progress.json",
+      branch: "main",
+      token: "",
+      autoSync: true
+    };
+
+    class ErrorBoundary extends React.Component {
+      constructor(props) {
+        super(props);
+        this.state = { hasError: false, error: null };
+      }
+      static getDerivedStateFromError(error) {
+        return { hasError: true, error };
+      }
+      render() {
+        if (this.state.hasError) {
+          return (
+            <div className="p-6 max-w-lg mx-auto mt-10 bg-red-50 border border-red-200 rounded-xl text-red-900">
+              <h2 className="font-bold text-lg mb-2">Application Recovery</h2>
+              <p className="text-sm mb-4">{String(this.state.error)}</p>
+              <button
+                onClick={() => { localStorage.removeItem("cert_studio_progress_v1"); window.location.reload(); }}
+                className="px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-medium"
+              >
+                Reset Local Cache &amp; Reload
+              </button>
+            </div>
+          );
+        }
+        return this.props.children;
+      }
+    }
+
+    function App() {
+      const [activeTrackId, setActiveTrackId] = useState("aws");
+      const [activeTab, setActiveTab] = useState("dashboard"); // dashboard | simulator | flashcards | cheatsheet
+      const [progress, setProgress] = useState(() => {
+        try {
+          const saved = localStorage.getItem("cert_studio_progress_v1");
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            return {
+              ...DEFAULT_PROGRESS,
+              ...parsed,
+              tracks: {
+                aws: { ...DEFAULT_PROGRESS.tracks.aws, ...(parsed.tracks?.aws || {}) },
+                terraform: { ...DEFAULT_PROGRESS.tracks.terraform, ...(parsed.tracks?.terraform || {}) }
+              }
+            };
+          }
+        } catch (e) {}
+        return DEFAULT_PROGRESS;
+      });
+
+      const [ghConfig, setGhConfig] = useState(() => {
+        try {
+          const saved = localStorage.getItem("cert_studio_gh_v1");
+          if (saved) return { ...DEFAULT_GH_CONFIG, ...JSON.parse(saved) };
+        } catch (e) {}
+        return DEFAULT_GH_CONFIG;
+      });
+      const [showGhModal, setShowGhModal] = useState(false);
+      const [syncStatus, setSyncStatus] = useState({ state: "idle", msg: "" }); // idle | syncing | ok | error
+
+      // Simulator state
+      const [simMode, setSimMode] = useState("quick10"); // quick10 | practice | timed
+      const [domainFilter, setDomainFilter] = useState("all");
+      const [sessionQuestions, setSessionQuestions] = useState([]);
+      const [currentIdx, setCurrentIdx] = useState(0);
+      const [selectedAnswers, setSelectedAnswers] = useState({}); // qId -> optionIndex
+      const [revealed, setRevealed] = useState({}); // qId -> bool
+      const [examSubmitted, setExamSubmitted] = useState(false);
+      const [secondsLeft, setSecondsLeft] = useState(2400);
+
+      // Flashcards state
+      const [fcDomainFilter, setFcDomainFilter] = useState("all");
+      const [fcIdx, setFcIdx] = useState(0);
+      const [fcFlipped, setFcFlipped] = useState(false);
+
+      const fileInputRef = useRef(null);
+      const track = TRACKS[activeTrackId];
+      const trackProgress = progress.tracks[activeTrackId];
+
+      // Persist localStorage
+      useEffect(() => {
+        try {
+          localStorage.setItem("cert_studio_progress_v1", JSON.stringify(progress));
+        } catch (e) {}
+      }, [progress]);
+
+      useEffect(() => {
+        try {
+          localStorage.setItem("cert_studio_gh_v1", JSON.stringify(ghConfig));
+        } catch (e) {}
+      }, [ghConfig]);
+
+      // GitHub API Helpers
+      const pushToGitHub = async (dataToPush, cfg = ghConfig) => {
+        if (!cfg.token || !cfg.owner || !cfg.repo || !cfg.path) return;
+        setSyncStatus({ state: "syncing", msg: "Syncing to GitHub..." });
+        try {
+          const apiUrl = `https://api.github.com/repos/${cfg.owner.trim()}/${cfg.repo.trim()}/contents/${cfg.path.trim()}`;
+          const headers = {
+            Authorization: `Bearer ${cfg.token.trim()}`,
+            Accept: "application/vnd.github+json",
+            "Content-Type": "application/json"
+          };
+
+          let sha = undefined;
+          const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(cfg.branch || "main")}`, { headers });
+          if (getRes.ok) {
+            const existing = await getRes.json();
+            sha = existing.sha;
+          } else if (getRes.status !== 404) {
+            const errBody = await getRes.json().catch(() => ({}));
+            throw new Error(errBody.message || `GitHub GET error (${getRes.status})`);
+          }
+
+          const jsonStr = JSON.stringify({ updatedAt: new Date().toISOString(), ...dataToPush }, null, 2);
+          const contentBase64 = btoa(unescape(encodeURIComponent(jsonStr)));
+
+          const putRes = await fetch(apiUrl, {
+            method: "PUT",
+            headers,
+            body: JSON.stringify({
+              message: `chore: sync AWS/Terraform study progress (${getTodayKey()})`,
+              content: contentBase64,
+              branch: cfg.branch || "main",
+              ...(sha ? { sha } : {})
+            })
+          });
+
+          if (!putRes.ok) {
+            const errBody = await putRes.json().catch(() => ({}));
+            throw new Error(errBody.message || `GitHub PUT error (${putRes.status})`);
+          }
+          setSyncStatus({ state: "ok", msg: `Synced ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` });
+        } catch (err) {
+          setSyncStatus({ state: "error", msg: err.message });
+        }
+      };
+
+      const pullFromGitHub = async (cfg = ghConfig) => {
+        if (!cfg.token || !cfg.owner || !cfg.repo || !cfg.path) {
+          setSyncStatus({ state: "error", msg: "Enter GitHub Owner, Repo, Path, and PAT first." });
+          return;
+        }
+        setSyncStatus({ state: "syncing", msg: "Pulling from GitHub..." });
+        try {
+          const apiUrl = `https://api.github.com/repos/${cfg.owner.trim()}/${cfg.repo.trim()}/contents/${cfg.path.trim()}?ref=${encodeURIComponent(cfg.branch || "main")}`;
+          const res = await fetch(apiUrl, {
+            headers: {
+              Authorization: `Bearer ${cfg.token.trim()}`,
+              Accept: "application/vnd.github+json"
+            }
+          });
+          if (!res.ok) {
+            const errBody = await res.json().catch(() => ({}));
+            throw new Error(errBody.message || `GitHub Pull error (${res.status})`);
+          }
+          const payload = await res.json();
+          const decoded = decodeURIComponent(escape(atob(payload.content.replace(/\n/g, ""))));
+          const parsed = JSON.parse(decoded);
+          const merged = {
+            ...DEFAULT_PROGRESS,
+            ...parsed,
+            tracks: {
+              aws: { ...DEFAULT_PROGRESS.tracks.aws, ...(parsed.tracks?.aws || {}) },
+              terraform: { ...DEFAULT_PROGRESS.tracks.terraform, ...(parsed.tracks?.terraform || {}) }
+            }
+          };
+          setProgress(merged);
+          setSyncStatus({ state: "ok", msg: "Pulled latest progress from GitHub!" });
+        } catch (err) {
+          setSyncStatus({ state: "error", msg: err.message });
+        }
+      };
+
+      const updateProgressAndSync = (updaterFn) => {
+        setProgress((prev) => {
+          const next = updaterFn(prev);
+          if (ghConfig.autoSync && ghConfig.token) {
+            pushToGitHub(next, ghConfig);
+          }
+          return next;
+        });
+      };
+
+      // Start a shuffled session
+      const startSession = (mode = simMode, dFilter = domainFilter, targetTrackId = activeTrackId) => {
+        const t = TRACKS[targetTrackId];
+        const tp = progress.tracks[targetTrackId];
+        let pool = [...t.questions];
+        if (dFilter === "flagged") {
+          pool = pool.filter((q) => tp.flagged.includes(q.id));
+          if (pool.length === 0) pool = [...t.questions];
+        } else if (dFilter !== "all") {
+          pool = pool.filter((q) => q.domain === dFilter);
+        }
+
+        const shuffledQuestions = shuffleArray(pool).map((q) => ({
+          ...q,
+          shuffledOptions: shuffleArray(q.options)
+        }));
+
+        const sliced = mode === "quick10" ? shuffledQuestions.slice(0, 10) : shuffledQuestions;
+        setSimMode(mode);
+        setDomainFilter(dFilter);
+        setSessionQuestions(sliced);
+        setCurrentIdx(0);
+        setSelectedAnswers({});
+        setRevealed({});
+        setExamSubmitted(false);
+        setSecondsLeft(sliced.length * 120);
+        setActiveTab("simulator");
+      };
+
+      // Initialize session on track switch
+      useEffect(() => {
+        startSession(simMode, "all", activeTrackId);
+        setFcDomainFilter("all");
+        setFcIdx(0);
+        setFcFlipped(false);
+      }, [activeTrackId]);
+
+      // Timed exam countdown
+      useEffect(() => {
+        if (activeTab !== "simulator" || simMode !== "timed" || examSubmitted || sessionQuestions.length === 0) return;
+        const timer = setInterval(() => {
+          setSecondsLeft((prev) => {
+            if (prev <= 1) {
+              clearInterval(timer);
+              finishSession();
+              return 0;
+            }
+            return prev - 1;
+          });
+        }, 1000);
+        return () => clearInterval(timer);
+      }, [activeTab, simMode, examSubmitted, sessionQuestions]);
+
+      const handleSelectOption = (q, optIdx) => {
+        if (examSubmitted) return;
+        if (simMode !== "timed" && revealed[q.id]) return;
+
+        setSelectedAnswers((prev) => ({ ...prev, [q.id]: optIdx }));
+
+        if (simMode !== "timed") {
+          setRevealed((prev) => ({ ...prev, [q.id]: true }));
+          const isCorrect = q.shuffledOptions[optIdx]?.correct;
+          const today = getTodayKey();
+          updateProgressAndSync((prev) => {
+            const curTrack = prev.tracks[activeTrackId];
+            const prevDom = curTrack.domainStats[q.domain] || { correct: 0, total: 0 };
+            return {
+              ...prev,
+              dailyCounts: { ...prev.dailyCounts, [today]: (prev.dailyCounts[today] || 0) + 1 },
+              tracks: {
+                ...prev.tracks,
+                [activeTrackId]: {
+                  ...curTrack,
+                  domainStats: {
+                    ...curTrack.domainStats,
+                    [q.domain]: {
+                      correct: prevDom.correct + (isCorrect ? 1 : 0),
+                      total: prevDom.total + 1
+                    }
+                  }
+                }
+              }
+            };
+          });
+        }
+      };
+
+      const finishSession = () => {
+        if (examSubmitted) return;
+        setExamSubmitted(true);
+        let correctCount = 0;
+        const domainDelta = {};
+
+        sessionQuestions.forEach((q) => {
+          const chosen = selectedAnswers[q.id];
+          const isCorrect = chosen !== undefined && q.shuffledOptions[chosen]?.correct;
+          if (isCorrect) correctCount++;
+          if (!domainDelta[q.domain]) domainDelta[q.domain] = { correct: 0, total: 0 };
+          domainDelta[q.domain].total += 1;
+          if (isCorrect) domainDelta[q.domain].correct += 1;
+        });
+
+        const pct = sessionQuestions.length > 0 ? Math.round((correctCount / sessionQuestions.length) * 100) : 0;
+        const today = getTodayKey();
+
+        updateProgressAndSync((prev) => {
+          const curTrack = prev.tracks[activeTrackId];
+          const nextDomStats = { ...curTrack.domainStats };
+          if (simMode === "timed") {
+            Object.entries(domainDelta).forEach(([domId, delta]) => {
+              const old = nextDomStats[domId] || { correct: 0, total: 0 };
+              nextDomStats[domId] = { correct: old.correct + delta.correct, total: old.total + delta.total };
+            });
+          }
+          const answeredInTimed = simMode === "timed" ? Object.keys(selectedAnswers).length : 0;
+          return {
+            ...prev,
+            dailyCounts: answeredInTimed > 0
+              ? { ...prev.dailyCounts, [today]: (prev.dailyCounts[today] || 0) + answeredInTimed }
+              : prev.dailyCounts,
+            tracks: {
+              ...prev.tracks,
+              [activeTrackId]: {
+                ...curTrack,
+                domainStats: nextDomStats,
+                attempts: [
+                  ...curTrack.attempts,
+                  { date: new Date().toISOString(), mode: simMode, scorePct: pct, correct: correctCount, total: sessionQuestions.length }
+                ].slice(-25)
+              }
+            }
+          };
+        });
+      };
+
+      const toggleFlag = (qId) => {
+        updateProgressAndSync((prev) => {
+          const cur = prev.tracks[activeTrackId].flagged;
+          const nextFlagged = cur.includes(qId) ? cur.filter((id) => id !== qId) : [...cur, qId];
+          return {
+            ...prev,
+            tracks: {
+              ...prev.tracks,
+              [activeTrackId]: { ...prev.tracks[activeTrackId], flagged: nextFlagged }
+            }
+          };
+        });
+      };
+
+      // Metrics calculations
+      const overallMetrics = useMemo(() => {
+        let totalQ = 0;
+        let correctQ = 0;
+        Object.values(trackProgress.domainStats).forEach((s) => {
+          totalQ += s.total || 0;
+          correctQ += s.correct || 0;
+        });
+        const accuracy = totalQ > 0 ? Math.round((correctQ / totalQ) * 100) : 0;
+        const scaled = track.id === "aws"
+          ? (totalQ > 0 ? Math.round(100 + (accuracy / 100) * 900) : 100)
+          : accuracy;
+        return { totalQ, correctQ, accuracy, scaled };
+      }, [trackProgress, track]);
+
+      const streakDays = useMemo(() => {
+        let streak = 0;
+        const d = new Date();
+        for (let i = 0; i < 365; i++) {
+          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+          const count = progress.dailyCounts[key] || 0;
+          if (count > 0) {
+            streak++;
+          } else if (i > 0) {
+            break;
+          }
+          d.setDate(d.getDate() - 1);
+        }
+        return streak;
+      }, [progress.dailyCounts]);
+
+      const last14Days = useMemo(() => {
+        const list = [];
+        for (let i = 13; i >= 0; i--) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+          list.push({
+            key,
+            label: `${d.getMonth() + 1}/${d.getDate()}`,
+            count: progress.dailyCounts[key] || 0
+          });
+        }
+        return list;
+      }, [progress.dailyCounts]);
+
+      const todayCount = progress.dailyCounts[getTodayKey()] || 0;
+      const goalPct = Math.min(100, Math.round((todayCount / (progress.dailyGoal || 10)) * 100));
+
+      // Flashcards filtered
+      const filteredCards = useMemo(() => {
+        if (fcDomainFilter === "all") return track.flashcards;
+        return track.flashcards.filter((c) => c.domain === fcDomainFilter);
+      }, [track, fcDomainFilter]);
+
+      const activeCard = filteredCards[fcIdx] || filteredCards[0];
+
+      const rateFlashcard = (rating) => {
+        if (!activeCard) return;
+        updateProgressAndSync((prev) => ({
+          ...prev,
+          tracks: {
+            ...prev.tracks,
+            [activeTrackId]: {
+              ...prev.tracks[activeTrackId],
+              flashcardRatings: { ...prev.tracks[activeTrackId].flashcardRatings, [activeCard.id]: rating }
+            }
+          }
+        }));
+        setFcFlipped(false);
+        setFcIdx((prev) => (prev + 1) % filteredCards.length);
+      };
+
+      const exportJson = () => {
+        const blob = new Blob([JSON.stringify(progress, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `cert-studio-backup-${getTodayKey()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      };
+
+      const importJson = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            updateProgressAndSync((prev) => ({
+              ...prev,
+              ...parsed,
+              tracks: {
+                aws: { ...DEFAULT_PROGRESS.tracks.aws, ...(parsed.tracks?.aws || {}) },
+                terraform: { ...DEFAULT_PROGRESS.tracks.terraform, ...(parsed.tracks?.terraform || {}) }
+              }
+            }));
+            alert("Backup imported successfully!");
+          } catch (err) {
+            alert("Invalid JSON backup file.");
+          }
+        };
+        reader.readAsText(file);
+      };
+
+      const currentQ = sessionQuestions[currentIdx];
+      const letters = ["A", "B", "C", "D"];
+
+      return (
+        <div className="min-h-screen flex flex-col">
+          {/* Top Navigation Header */}
+          <header className="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+            <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className={`p-2 rounded-lg ${activeTrackId === "aws" ? "bg-orange-500" : "bg-purple-600"}`}>
+                  <Icon name={activeTrackId === "aws" ? "cloud" : "layers"} className="w-5 h-5 text-white" />
+                </div>
+                <div>
+                  <h1 className="font-bold text-sm sm:text-base leading-tight">Cloud &amp; IaC Cert Studio</h1>
+                  <p className="text-[11px] text-slate-400 hidden sm:block">{track.fullName}</p>
+                </div>
+              </div>
+
+              {/* Certification Track Switcher */}
+              <div className="flex bg-slate-800 p-1 rounded-xl border border-slate-700">
+                <button
+                  onClick={() => setActiveTrackId("aws")}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                    activeTrackId === "aws" ? "bg-orange-500 text-white shadow" : "text-slate-300 hover:text-white"
+                  }`}
+                >
+                  AWS SAA-C03
+                </button>
+                <button
+                  onClick={() => setActiveTrackId("terraform")}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                    activeTrackId === "terraform" ? "bg-purple-600 text-white shadow" : "text-slate-300 hover:text-white"
+                  }`}
+                >
+                  Terraform 003/004
+                </button>
+              </div>
+
+              {/* GitHub Sync & JSON Backup Controls */}
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setShowGhModal(true)}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
+                    ghConfig.token
+                      ? syncStatus.state === "error"
+                        ? "bg-red-950/60 border-red-500/50 text-red-200"
+                        : "bg-emerald-950/60 border-emerald-500/50 text-emerald-200"
+                      : "bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700"
+                  }`}
+                >
+                  <Icon name="github" className="w-3.5 h-3.5" />
+                  <span>{ghConfig.token ? "GitHub Synced" : "GitHub Sync"}</span>
+                </button>
+
+                <button onClick={exportJson} title="Export JSON Backup" className="p-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-300">
+                  <Icon name="download" className="w-4 h-4" />
+                </button>
+                <button onClick={() => fileInputRef.current?.click()} title="Import JSON Backup" className="p-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-300">
+                  <Icon name="upload" className="w-4 h-4" />
+                </button>
+                <input ref={fileInputRef} type="file" accept=".json" onChange={importJson} className="hidden" />
+              </div>
+            </div>
+
+            {/* Sub-navigation tabs */}
+            <nav className="bg-slate-800/80 border-t border-slate-700/80">
+              <div className="max-w-6xl mx-auto px-4 flex gap-1 overflow-x-auto">
+                {[
+                  { id: "dashboard", label: "Dashboard & Trends", icon: "barChart" },
+                  { id: "simulator", label: "Exam Simulator", icon: "award" },
+                  { id: "flashcards", label: "Flashcards", icon: "book" },
+                  { id: "cheatsheet", label: "Cheat Sheets", icon: "table" }
+                ].map((t) => (
+                  <button
+                    key={t.id}
+                    onClick={() => setActiveTab(t.id)}
+                    className={`flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 whitespace-nowrap transition ${
+                      activeTab === t.id
+                        ? activeTrackId === "aws"
+                          ? "border-orange-500 text-orange-400"
+                          : "border-purple-400 text-purple-300"
+                        : "border-transparent text-slate-400 hover:text-slate-200"
+                    }`}
+                  >
+                    <Icon name={t.icon} className="w-4 h-4" />
+                    <span>{t.label}</span>
+                  </button>
+                ))}
+              </div>
+            </nav>
+          </header>
+
+          {/* Sync Notification Banner */}
+          {syncStatus.msg && (
+            <div className={`text-xs px-4 py-1.5 text-center font-medium ${
+              syncStatus.state === "error" ? "bg-red-100 text-red-800" :
+              syncStatus.state === "syncing" ? "bg-blue-100 text-blue-800" : "bg-emerald-100 text-emerald-800"
+            }`}>
+              {syncStatus.msg}
+            </div>
+          )}
+
+          {/* Main Content Area */}
+          <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+            {/* ==================== DASHBOARD TAB ==================== */}
+            {activeTab === "dashboard" && (
+              <div className="space-y-6">
+                {/* Hero Quick-Launch Banner */}
+                <div className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                  <div>
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 mb-2">
+                      <span>Passing Score: {track.passScaled} ({track.passScore}%)</span>
+                    </div>
+                    <h2 className="text-xl font-bold text-slate-900">{track.fullName}</h2>
+                    <p className="text-sm text-slate-600 mt-1">
+                      Unbiased Fisher-Yates answer shuffling active. Jump into a 10-question sprint or a full domain review.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2.5 w-full md:w-auto">
+                    <button
+                      onClick={() => startSession("quick10", "all", activeTrackId)}
+                      className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-white shadow-sm transition ${
+                        activeTrackId === "aws" ? "bg-orange-500 hover:bg-orange-600" : "bg-purple-600 hover:bg-purple-700"
+                      }`}
+                    >
+                      <Icon name="zap" className="w-4 h-4" />
+                      <span>Quick 10-Question Drill</span>
+                    </button>
+                    <button
+                      onClick={() => startSession("timed", "all", activeTrackId)}
+                      className="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition"
+                    >
+                      <Icon name="clock" className="w-4 h-4" />
+                      <span>Timed Mock</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Top KPI Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {/* Estimated Score */}
+                  <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Estimated Readiness</div>
+                    <div className="mt-2 flex items-baseline gap-2">
+                      <span className={`text-3xl font-extrabold ${overallMetrics.accuracy >= track.passScore ? "text-emerald-600" : "text-slate-900"}`}>
+                        {overallMetrics.scaled}
+                      </span>
+                      <span className="text-xs text-slate-500">/ {track.scaleMax} ({overallMetrics.accuracy}%)</span>
+                    </div>
+                    <div className="mt-2 text-xs text-slate-600">
+                      {overallMetrics.totalQ === 0 ? "Answer questions to calibrate score" : `${overallMetrics.correctQ} of ${overallMetrics.totalQ} correct`}
+                    </div>
+                  </div>
+
+                  {/* Daily Goal Ring / Progress */}
+                  <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Today's Goal</span>
+                      <div className="flex gap-1">
+                        {[10, 20, 30].map((g) => (
+                          <button
+                            key={g}
+                            onClick={() => updateProgressAndSync((p) => ({ ...p, dailyGoal: g }))}
+                            className={`px-1.5 py-0.5 text-[10px] font-bold rounded ${
+                              progress.dailyGoal === g ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-600"
+                            }`}
+                          >
+                            {g}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="mt-2 flex items-baseline gap-2">
+                      <span className="text-3xl font-extrabold text-slate-900">{todayCount}</span>
+                      <span className="text-xs text-slate-500">/ {progress.dailyGoal} questions</span>
+                    </div>
+                    <div className="w-full bg-slate-100 h-2 rounded-full mt-3 overflow-hidden">
+                      <div
+                        className={`h-full rounded-full transition-all ${goalPct >= 100 ? "bg-emerald-500" : "bg-blue-600"}`}
+                        style={{ width: `${goalPct}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Study Streak */}
+                  <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Study Streak</div>
+                    <div className="mt-2 flex items-center gap-2">
+                      <Icon name="flame" className="w-7 h-7 text-orange-500" />
+                      <span className="text-3xl font-extrabold text-slate-900">{streakDays}</span>
+                      <span className="text-sm text-slate-500 font-medium">days</span>
+                    </div>
+                    <div className="mt-2 text-xs text-slate-600">Consistent daily drills build exam recall</div>
+                  </div>
+
+                  {/* Flagged Questions */}
+                  <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Flagged for Review</div>
+                    <div className="mt-2 flex items-baseline gap-2">
+                      <span className="text-3xl font-extrabold text-amber-600">{trackProgress.flagged.length}</span>
+                      <span className="text-xs text-slate-500">questions</span>
+                    </div>
+                    <button
+                      disabled={trackProgress.flagged.length === 0}
+                      onClick={() => startSession("practice", "flagged", activeTrackId)}
+                      className="mt-2 text-xs font-semibold text-blue-600 hover:underline disabled:text-slate-400 disabled:no-underline"
+                    >
+                      {trackProgress.flagged.length > 0 ? "Drill Flagged Questions →" : "Flag tricky questions during practice"}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Domain Breakdown & 14-Day Activity Chart */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {/* Domain Mastery */}
+                  <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <h3 className="font-bold text-slate-900 mb-4">Domain Mastery &amp; Focus Areas</h3>
+                    <div className="space-y-4">
+                      {track.domains.map((dom) => {
+                        const st = trackProgress.domainStats[dom.id] || { correct: 0, total: 0 };
+                        const pct = st.total > 0 ? Math.round((st.correct / st.total) * 100) : 0;
+                        const isWeak = st.total > 0 && pct < track.passScore;
+                        return (
+                          <div key={dom.id}>
+                            <div className="flex justify-between items-center text-xs sm:text-sm mb-1">
+                              <div className="font-semibold text-slate-800 flex items-center gap-2">
+                                <span>{dom.name}</span>
+                                <span className="text-xs text-slate-400 font-normal">({dom.weight}%)</span>
+                                {isWeak && (
+                                  <span className="px-2 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800 rounded-full">
+                                    Focus Area
+                                  </span>
+                                )}
+                              </div>
+                              <div className="font-bold text-slate-700">
+                                {st.total > 0 ? `${pct}% (${st.correct}/${st.total})` : "Not started"}
+                              </div>
+                            </div>
+                            <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                              <div
+                                className={`h-full rounded-full transition-all ${
+                                  st.total === 0 ? "bg-slate-300" : pct >= track.passScore ? "bg-emerald-500" : "bg-amber-500"
+                                }`}
+                                style={{ width: `${st.total > 0 ? pct : 0}%` }}
+                              />
+                            </div>
+                            <div className="mt-1 text-right">
+                              <button
+                                onClick={() => startSession("practice", dom.id, activeTrackId)}
+                                className="text-[11px] font-semibold text-slate-500 hover:text-slate-900"
+                              >
+                                Practice Domain →
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* 14-Day Activity & Score Trend */}
+                  <div className="space-y-6">
+                    {/* 14-Day Activity Bar Chart */}
+                    <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
+                      <div className="flex justify-between items-center mb-4">
+                        <h3 className="font-bold text-slate-900">14-Day Practice Volume</h3>
+                        <span className="text-xs text-slate-500">Goal: {progress.dailyGoal}/day</span>
+                      </div>
+                      <div className="h-32 flex items-end gap-1.5 pt-4">
+                        {last14Days.map((day) => {
+                          const maxVal = Math.max(progress.dailyGoal, ...last14Days.map((d) => d.count));
+                          const hPct = Math.round((day.count / maxVal) * 100);
+                          return (
+                            <div key={day.key} className="flex-1 flex flex-col items-center gap-1">
+                              <div className="w-full bg-slate-100 rounded-t-md h-24 flex items-end overflow-hidden relative group">
+                                <div
+                                  className={`w-full rounded-t-md transition-all ${
+                                    day.count >= progress.dailyGoal ? "bg-emerald-500" : day.count > 0 ? "bg-blue-500" : "bg-transparent"
+                                  }`}
+                                  style={{ height: `${hPct}%` }}
+                                />
+                              </div>
+                              <span className="text-[9px] text-slate-400">{day.label.split("/")[1]}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Score Trend SVG Line Chart */}
+                    <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
+                      <div className="flex justify-between items-center mb-2">
+                        <h3 className="font-bold text-slate-900">Session Score Trend</h3>
+                        <span className="text-xs text-slate-500">Pass line: {track.passScore}%</span>
+                      </div>
+                      {trackProgress.attempts.length < 2 ? (
+                        <div className="h-28 flex items-center justify-center text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                          Complete at least 2 drills/exams to plot your improvement curve
+                        </div>
+                      ) : (
+                        <svg viewBox="0 0 320 100" className="w-full h-28 overflow-visible">
+                          {/* Pass threshold dashed line */}
+                          <line
+                            x1="0"
+                            y1={100 - track.passScore}
+                            x2="320"
+                            y2={100 - track.passScore}
+                            stroke="#10b981"
+                            strokeDasharray="4 4"
+                            strokeWidth="1.5"
+                          />
+                          <polyline
+                            fill="none"
+                            stroke={activeTrackId === "aws" ? "#f97316" : "#9333ea"}
+                            strokeWidth="2.5"
+                            points={trackProgress.attempts
+                              .map((att, idx) => {
+                                const x = (idx / (trackProgress.attempts.length - 1)) * 320;
+                                const y = 100 - att.scorePct;
+                                return `${x},${y}`;
+                              })
+                              .join(" ")}
+                          />
+                          {trackProgress.attempts.map((att, idx) => {
+                            const x = (idx / (trackProgress.attempts.length - 1)) * 320;
+                            const y = 100 - att.scorePct;
+                            return (
+                              <circle
+                                key={idx}
+                                cx={x}
+                                cy={y}
+                                r="3.5"
+                                fill={att.scorePct >= track.passScore ? "#10b981" : "#f59e0b"}
+                              />
+                            );
+                          })}
+                        </svg>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ==================== SIMULATOR TAB ==================== */}
+            {activeTab === "simulator" && (
+              <div className="space-y-4">
+                {/* Simulator Control Bar */}
+                <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      onClick={() => startSession("quick10", domainFilter, activeTrackId)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                        simMode === "quick10" ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                      }`}
+                    >
+                      Quick 10 Drill
+                    </button>
+                    <button
+                      onClick={() => startSession("practice", domainFilter, activeTrackId)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                        simMode === "practice" ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                      }`}
+                    >
+                      Full Practice
+                    </button>
+                    <button
+                      onClick={() => startSession("timed", domainFilter, activeTrackId)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                        simMode === "timed" ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                      }`}
+                    >
+                      Timed Exam
+                    </button>
+
+                    <select
+                      value={domainFilter}
+                      onChange={(e) => startSession(simMode, e.target.value, activeTrackId)}
+                      className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-200"
+                    >
+                      <option value="all">All Domains</option>
+                      {track.domains.map((d) => (
+                        <option key={d.id} value={d.id}>{d.name}</option>
+                      ))}
+                      {trackProgress.flagged.length > 0 && (
+                        <option value="flagged">Flagged Only ({trackProgress.flagged.length})</option>
+                      )}
+                    </select>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    {simMode === "timed" && !examSubmitted && (
+                      <span className="px-3 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-mono font-bold">
+                        {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")}
+                      </span>
+                    )}
+                    <button
+                      onClick={() => startSession(simMode, domainFilter, activeTrackId)}
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700"
+                    >
+                      <Icon name="refresh" className="w-3.5 h-3.5" />
+                      <span>Reshuffle Set</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Question Card */}
+                {currentQ && (
+                  <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7">
+                    <div className="flex items-center justify-between gap-2 mb-4">
+                      <div className="flex items-center gap-2">
+                        <span className="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold">
+                          Question {currentIdx + 1} / {sessionQuestions.length}
+                        </span>
+                        <span className="text-xs font-semibold text-slate-500">
+                          {track.domains.find((d) => d.id === currentQ.domain)?.name}
+                        </span>
+                      </div>
+                      <button
+                        onClick={() => toggleFlag(currentQ.id)}
+                        className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
+                          trackProgress.flagged.includes(currentQ.id)
+                            ? "bg-amber-50 border-amber-300 text-amber-700"
+                            : "border-slate-200 text-slate-500 hover:text-slate-800"
+                        }`}
+                      >
+                        <Icon name="flag" className="w-3.5 h-3.5" />
+                        <span>{trackProgress.flagged.includes(currentQ.id) ? "Flagged" : "Flag"}</span>
+                      </button>
+                    </div>
+
+                    <p className="text-base sm:text-lg font-medium text-slate-900 leading-relaxed mb-6">
+                      {currentQ.prompt}
+                    </p>
+
+                    <div className="space-y-3">
+                      {currentQ.shuffledOptions.map((opt, idx) => {
+                        const isSelected = selectedAnswers[currentQ.id] === idx;
+                        const showFeedback = examSubmitted || (simMode !== "timed" && revealed[currentQ.id]);
+
+                        let borderClass = "border-slate-200 hover:border-slate-400 bg-white";
+                        if (showFeedback) {
+                          if (opt.correct) borderClass = "border-emerald-500 bg-emerald-50/70";
+                          else if (isSelected) borderClass = "border-red-500 bg-red-50/70";
+                          else borderClass = "border-slate-200 opacity-75";
+                        } else if (isSelected) {
+                          borderClass = "border-blue-600 bg-blue-50/60";
+                        }
+
+                        return (
+                          <button
+                            key={idx}
+                            onClick={() => handleSelectOption(currentQ, idx)}
+                            className={`w-full text-left p-4 rounded-xl border-2 transition flex items-start gap-3.5 ${borderClass}`}
+                          >
+                            <span className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${
+                              showFeedback && opt.correct
+                                ? "bg-emerald-600 text-white"
+                                : showFeedback && isSelected
+                                ? "bg-red-600 text-white"
+                                : isSelected
+                                ? "bg-blue-600 text-white"
+                                : "bg-slate-100 text-slate-700"
+                            }`}>
+                              {letters[idx]}
+                            </span>
+                            <div className="flex-1">
+                              <div className="text-sm sm:text-base text-slate-800 font-medium">{opt.text}</div>
+                              {showFeedback && (
+                                <div className={`mt-2 text-xs leading-relaxed ${opt.correct ? "text-emerald-800 font-medium" : "text-slate-600"}`}>
+                                  {opt.correct ? "✓ Correct: " : "✗ Why not: "}
+                                  {opt.reason}
+                                </div>
+                              )}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Rule of Thumb Explanation Box */}
+                    {(examSubmitted || (simMode !== "timed" && revealed[currentQ.id])) && (
+                      <div className="mt-6 p-4 rounded-xl bg-slate-900 text-slate-100">
+                        <div className="text-xs font-bold uppercase tracking-wider text-amber-400 mb-1">
+                          Exam Rule of Thumb
+                        </div>
+                        <p className="text-sm leading-relaxed">{currentQ.ruleOfThumb}</p>
+                      </div>
+                    )}
+
+                    {/* Navigation Footer */}
+                    <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                      <button
+                        disabled={currentIdx === 0}
+                        onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
+                        className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 disabled:opacity-40"
+                      >
+                        ← Previous
+                      </button>
+
+                      <div className="flex gap-1 overflow-x-auto max-w-[50%] py-1">
+                        {sessionQuestions.map((sq, i) => {
+                          const answered = selectedAnswers[sq.id] !== undefined;
+                          const isCur = i === currentIdx;
+                          return (
+                            <button
+                              key={sq.id}
+                              onClick={() => setCurrentIdx(i)}
+                              className={`w-6 h-6 rounded text-[11px] font-bold shrink-0 ${
+                                isCur ? "bg-slate-900 text-white" : answered ? "bg-blue-100 text-blue-800" : "bg-slate-100 text-slate-500"
+                              }`}
+                            >
+                              {i + 1}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {currentIdx < sessionQuestions.length - 1 ? (
+                        <button
+                          onClick={() => setCurrentIdx((i) => i + 1)}
+                          className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800"
+                        >
+                          Next →
+                        </button>
+                      ) : !examSubmitted ? (
+                        <button
+                          onClick={finishSession}
+                          className="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700"
+                        >
+                          Finish &amp; Record Score
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => startSession(simMode, domainFilter, activeTrackId)}
+                          className="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white hover:bg-blue-700"
+                        >
+                          New Set →
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Post-Session Summary Card */}
+                {examSubmitted && (
+                  <div className="bg-slate-900 text-white p-6 rounded-2xl shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div>
+                      <div className="text-xs uppercase tracking-wider text-slate-400 font-bold">Session Completed</div>
+                      <h3 className="text-2xl font-extrabold mt-1">
+                        Score: {trackProgress.attempts[trackProgress.attempts.length - 1]?.scorePct ?? 0}%
+                      </h3>
+                      <p className="text-xs text-slate-300 mt-1">
+                        Progress saved to your dashboard{ghConfig.autoSync && ghConfig.token ? " and synced to GitHub." : "."}
+                      </p>
+                    </div>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => setActiveTab("dashboard")}
+                        className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold"
+                      >
+                        View Dashboard
+                      </button>
+                      <button
+                        onClick={() => startSession(simMode, domainFilter, activeTrackId)}
+                        className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-bold"
+                      >
+                        Start Next Drill
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* ==================== FLASHCARDS TAB ==================== */}
+            {activeTab === "flashcards" && activeCard && (
+              <div className="max-w-2xl mx-auto space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 bg-white p-3.5 rounded-2xl border border-slate-200">
+                  <select
+                    value={fcDomainFilter}
+                    onChange={(e) => { setFcDomainFilter(e.target.value); setFcIdx(0); setFcFlipped(false); }}
+                    className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-800"
+                  >
+                    <option value="all">All Domains ({track.flashcards.length})</option>
+                    {track.domains.map((d) => (
+                      <option key={d.id} value={d.id}>{d.name}</option>
+                    ))}
+                  </select>
+                  <span className="text-xs font-bold text-slate-500">
+                    Card {fcIdx + 1} of {filteredCards.length}
+                  </span>
+                </div>
+
+                {/* 3D Flip Card */}
+                <div
+                  onClick={() => setFcFlipped((f) => !f)}
+                  className="perspective-1000 cursor-pointer h-72 sm:h-80 select-none"
+                >
+                  <div className={`relative w-full h-full transition-transform duration-500 preserve-3d ${fcFlipped ? "rotate-y-180" : ""}`}>
+                    {/* Front */}
+                    <div className="absolute inset-0 backface-hidden bg-white rounded-3xl border-2 border-slate-200 shadow-sm p-8 flex flex-col items-center justify-center text-center">
+                      <span className="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold mb-4">
+                        {track.domains.find((d) => d.id === activeCard.domain)?.name}
+                      </span>
+                      <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900">{activeCard.front}</h3>
+                      <p className="text-xs text-slate-400 mt-6">Tap card to reveal answer</p>
+                    </div>
+
+                    {/* Back */}
+                    <div className="absolute inset-0 backface-hidden rotate-y-180 bg-slate-900 text-white rounded-3xl p-8 flex flex-col items-center justify-center text-center shadow-md">
+                      <span className="text-xs uppercase tracking-wider text-amber-400 font-bold mb-3">Key Distinction</span>
+                      <p className="text-base sm:text-lg leading-relaxed text-slate-100">{activeCard.back}</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Mastery Rating Buttons */}
+                <div className="grid grid-cols-3 gap-3">
+                  <button
+                    onClick={() => rateFlashcard("hard")}
+                    className="py-3 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold"
+                  >
+                    Again (Hard)
+                  </button>
+                  <button
+                    onClick={() => rateFlashcard("good")}
+                    className="py-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold"
+                  >
+                    Review Soon
+                  </button>
+                  <button
+                    onClick={() => rateFlashcard("mastered")}
+                    className="py-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold"
+                  >
+                    Mastered ✓
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* ==================== CHEAT SHEETS TAB ==================== */}
+            {activeTab === "cheatsheet" && (
+              <div className="space-y-6">
+                {track.cheatSheets.map((sheet, idx) => (
+                  <div key={idx} className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div className="px-5 py-4 bg-slate-900 text-white font-bold text-sm sm:text-base">
+                      {sheet.title}
+                    </div>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                          <tr className="bg-slate-50 border-b border-slate-200 text-slate-600">
+                            {sheet.headers.map((h, hi) => (
+                              <th key={hi} className="py-3 px-4 font-bold">{h}</th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {sheet.rows.map((row, ri) => (
+                            <tr key={ri} className="hover:bg-slate-50/80">
+                              {row.map((cell, ci) => (
+                                <td key={ci} className={`py-3 px-4 ${ci === 1 ? "font-semibold text-slate-900" : "text-slate-700"}`}>
+                                  {cell}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </main>
+
+          {/* ==================== GITHUB SYNC MODAL ==================== */}
+          {showGhModal && (
+            <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Icon name="github" className="w-5 h-5 text-slate-900" />
+                    <h3 className="font-bold text-base text-slate-900">GitHub Repository Sync</h3>
+                  </div>
+                  <button onClick={() => setShowGhModal(false)} className="p-1 text-slate-400 hover:text-slate-700">
+                    <Icon name="x" className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Sync your study progress JSON directly to your private GitHub repository via the GitHub Contents API. Your PAT is stored only in this browser's localStorage.
+                </p>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">GitHub Owner</label>
+                    <input
+                      type="text"
+                      value={ghConfig.owner}
+                      onChange={(e) => setGhConfig({ ...ghConfig, owner: e.target.value })}
+                      className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">Private Repo</label>
+                    <input
+                      type="text"
+                      value={ghConfig.repo}
+                      onChange={(e) => setGhConfig({ ...ghConfig, repo: e.target.value })}
+                      className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="col-span-2">
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">JSON File Path</label>
+                    <input
+                      type="text"
+                      value={ghConfig.path}
+                      onChange={(e) => setGhConfig({ ...ghConfig, path: e.target.value })}
+                      className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">Branch</label>
+                    <input
+                      type="text"
+                      value={ghConfig.branch}
+                      onChange={(e) => setGhConfig({ ...ghConfig, branch: e.target.value })}
+                      className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    Fine-Grained PAT (Contents: Read &amp; Write)
+                  </label>
+                  <input
+                    type="password"
+                    placeholder="github_pat_..."
+                    value={ghConfig.token}
+                    onChange={(e) => setGhConfig({ ...ghConfig, token: e.target.value })}
+                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg font-mono"
+                  />
+                </div>
+
+                <label className="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={ghConfig.autoSync}
+                    onChange={(e) => setGhConfig({ ...ghConfig, autoSync: e.target.checked })}
+                    className="rounded"
+                  />
+                  <span>Auto-push commit on every completed question or rating</span>
+                </label>
+
+                <div className="flex flex-wrap gap-2 pt-2">
+                  <button
+                    onClick={() => { pushToGitHub(progress, ghConfig); setShowGhModal(false); }}
+                    className="flex-1 py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold"
+                  >
+                    Save &amp; Push Now
+                  </button>
+                  <button
+                    onClick={() => { pullFromGitHub(ghConfig); setShowGhModal(false); }}
+                    className="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold"
+                  >
+                    Pull from GitHub
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(
+      <ErrorBoundary>
+        <App />
+      </ErrorBoundary>
+    );
+  </script>
+</body>
+</html>
