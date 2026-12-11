@@ -12,9 +12,7 @@ from urllib import error, request
 BANKS_DIR = Path("banks")
 MANIFEST_PATH = BANKS_DIR / "manifest.json"
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
-GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
 
-# שרשרת מודלים חלופית למניעת נפילה על עומס (503) או הוצאה משימוש (404)
 CANDIDATE_MODELS = [
     m.strip()
     for m in os.environ.get(
@@ -24,6 +22,8 @@ CANDIDATE_MODELS = [
     if m.strip()
 ]
 QUESTIONS_PER_TRACK = int(os.environ.get("QUESTIONS_PER_TRACK", "20"))
+FOCUS_TOPIC = os.environ.get("FOCUS_TOPIC", "").strip()
+TARGET_TRACK = os.environ.get("TARGET_TRACK", "both").strip().lower()
 
 TRACK_SPECS = {
     "aws": {
@@ -49,6 +49,11 @@ TRACK_SPECS = {
 
 def normalize_text(text: str) -> str:
     return re.sub(r"\W+", " ", text.lower()).strip()
+
+
+def slugify_topic(topic: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", topic.lower()).strip("-")
+    return slug[:28] if slug else "general"
 
 
 def load_manifest() -> dict[str, list[str]]:
@@ -97,7 +102,7 @@ def load_existing_questions(manifest: dict[str, list[str]]) -> tuple[set[str], s
     return seen_ids, seen_prompts, domain_counts
 
 
-def call_gemini_chunk(track: str, domain_counts: dict[str, int], count: int) -> list[dict[str, Any]]:
+def call_gemini_chunk(track: str, domain_counts: dict[str, int], count: int, focus_topic: str = "") -> list[dict[str, Any]]:
     if not GEMINI_API_KEY:
         raise RuntimeError("GEMINI_API_KEY environment variable is missing.")
 
@@ -105,11 +110,24 @@ def call_gemini_chunk(track: str, domain_counts: dict[str, int], count: int) -> 
     sorted_domains = sorted(spec["domains"].items(), key=lambda kv: domain_counts.get(kv[0], 0))
     domain_guide = "\n".join([f"- {d_id}: {desc}" for d_id, desc in sorted_domains])
 
+    if focus_topic:
+        scope_instruction = (
+            f"FOCUS TOPIC REQUIREMENT:\n"
+            f"ALL {count} questions MUST specifically test deep architectural knowledge, edge cases, CLI/API nuances, and real-world troubleshooting around the topic:\n"
+            f"\"{focus_topic}\"\n"
+            f"Assign each question to the single most fitting domain ID from the list below:"
+        )
+    else:
+        scope_instruction = (
+            f"Generate exactly {count} brand-new, non-trivial scenario questions distributed across these domains "
+            f"(prioritize domains listed first):"
+        )
+
     prompt_text = f"""
 You are a senior Cloud & DevOps certification exam author creating realistic, high-difficulty scenario-based practice questions for:
 {spec["name"]}
 
-Generate exactly {count} brand-new, non-trivial scenario questions distributed across these domains:
+{scope_instruction}
 {domain_guide}
 
 Strict requirements:
@@ -121,7 +139,7 @@ Strict requirements:
 6. Return ONLY a valid JSON array matching this exact schema:
 [
   {{
-    "domain": "d1",
+    "domain": "{sorted_domains[0][0]}",
     "prompt": "Scenario question ending with a question mark?",
     "options": [
       {{ "text": "Option A", "correct": true, "reason": "Why A is correct." }},
@@ -162,7 +180,7 @@ Strict requirements:
                 err_detail = http_err.read().decode("utf-8", errors="replace")
                 print(f"[WARN] {model_name} HTTP {http_err.code} (try {attempt}/2): {err_detail[:220]}")
                 if http_err.code == 404:
-                    break  # מעבר מיידי למודל הבא ברשימה
+                    break
                 if http_err.code in (429, 500, 502, 503, 504) and attempt < 2:
                     time.sleep(5)
                     continue
@@ -254,15 +272,22 @@ def main() -> int:
     date_tag = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M")
     any_added = False
 
-    for track in ("aws", "terraform"):
-        print(f"=== Building new batch for track: {track.upper()} ===")
+    if TARGET_TRACK in ("aws", "terraform"):
+        tracks_to_run = [TARGET_TRACK]
+    else:
+        tracks_to_run = ["aws", "terraform"]
+
+    topic_slug = slugify_topic(FOCUS_TOPIC) if FOCUS_TOPIC else ""
+
+    for track in tracks_to_run:
+        label = f"{track.upper()} (topic: {FOCUS_TOPIC})" if FOCUS_TOPIC else track.upper()
+        print(f"=== Building new batch for track: {label} ===")
         batch_questions: list[dict[str, Any]] = []
 
-        # פיצול ל-2 מנות של 10 שאלות כדי להקטין עומס ו-latency בכל קריאה
         remaining = QUESTIONS_PER_TRACK
         while remaining > 0:
             chunk_size = min(10, remaining)
-            raw_ai = call_gemini_chunk(track, domain_counts[track], chunk_size)
+            raw_ai = call_gemini_chunk(track, domain_counts[track], chunk_size, focus_topic=FOCUS_TOPIC)
             clean_ai = validate_and_clean(
                 raw_ai,
                 track,
@@ -282,7 +307,8 @@ def main() -> int:
             print(f"[WARN] No new valid questions produced for {track}.")
             continue
 
-        out_file = BANKS_DIR / f"{track}-auto-{date_tag}.json"
+        file_prefix = f"{track}-topic-{topic_slug}" if topic_slug else f"{track}-auto"
+        out_file = BANKS_DIR / f"{file_prefix}-{date_tag}.json"
         out_file.write_text(json.dumps(batch_questions, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         rel_str = out_file.as_posix()
         if rel_str not in manifest[track]:
