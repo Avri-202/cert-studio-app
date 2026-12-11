@@ -1,10 +1,12 @@
 {
   "aws": [
     "banks/aws-batch-01.json",
-    "banks/aws-auto-20261210-1657.json"
+    "banks/aws-auto-20261210-1657.json",
+    "banks/aws-auto-20261211-1601.json"
   ],
   "terraform": [
     "banks/tf-batch-01.json",
-    "banks/terraform-auto-20261210-1657.json"
+    "banks/terraform-auto-20261210-1657.json",
+    "banks/terraform-auto-20261211-1601.json"
   ]
 }

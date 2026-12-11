@@ -1,0 +1,562 @@
+[
+  {
+    "id": "terraform-20261211-1601-01-628c41",
+    "domain": "t1",
+    "prompt": "A DevOps team updates a provider version constraint in providers.tf to ~> 5.0 and runs terraform init locally on a Linux workstation. A CI/CD pipeline running on macOS fails during terraform init because .terraform.lock.hcl lacks checksums for darwin_arm64. Which terraform CLI command should be run locally to resolve this without compromising lockfile integrity?",
+    "options": [
+      {
+        "text": "Run terraform providers lock -platform=linux_amd64 -platform=darwin_arm64 to populate checksums for both operating system platforms in .terraform.lock.hcl.",
+        "correct": true,
+        "reason": "The terraform providers lock command explicitly fetches and records checksums for specified target platforms into the dependency lock file without installing provider binaries locally."
+      },
+      {
+        "text": "Delete .terraform.lock.hcl and allow the macOS CI runner to generate a platform-specific lockfile dynamically during initialization.",
+        "correct": false,
+        "reason": "Deleting the lockfile undermines supply chain security and version predictability across environments, defeating the purpose of provider dependency locking."
+      },
+      {
+        "text": "Run terraform init -upgrade on the CI runner to force automatic lockfile checksum updates during initialization.",
+        "correct": false,
+        "reason": "Running init -upgrade on CI will update provider versions to the latest compatible version rather than safely adding multi-platform checksums to an existing locked version."
+      },
+      {
+        "text": "Move the provider lock block into the hidden .terraform directory so it is ignored by version control.",
+        "correct": false,
+        "reason": "The .terraform directory is local working space and should be listed in .gitignore; the lockfile .terraform.lock.hcl must remain in the root module directory and committed to version control."
+      }
+    ],
+    "ruleOfThumb": "Use terraform providers lock with -platform flags to pre-populate lockfile checksums for cross-platform team member and CI environments."
+  },
+  {
+    "id": "terraform-20261211-1601-02-8f45e0",
+    "domain": "t1",
+    "prompt": "A cloud engineer splits a single large main.tf file into separate network.tf, compute.tf, and outputs.tf files within the same root module. The engineer is concerned that compute.tf will fail because it references VPC resources defined inside network.tf. How does Terraform handle execution order when a root module is split across multiple files?",
+    "options": [
+      {
+        "text": "Terraform evaluates all configuration files in the root module directory as a single unified structure and builds an implicit dependency graph based on resource references.",
+        "correct": true,
+        "reason": "Terraform merges all .tf files in a single root module directory into a single logical configuration, regardless of file count or naming conventions."
+      },
+      {
+        "text": "Terraform parses files in alphabetical order, so network.tf must be renamed to 01-network.tf to ensure it executes before compute.tf.",
+        "correct": false,
+        "reason": "File naming order does not dictate evaluation order; Terraform relies on graph dependencies, not alphabetical file ordering."
+      },
+      {
+        "text": "Terraform requires an explicit module block or override file to define the execution sequence of separate HCL files in a single directory.",
+        "correct": false,
+        "reason": "Multiple files in the same directory do not require module calls or explicit override files; they are merged automatically."
+      },
+      {
+        "text": "Terraform processes files imperatively from top to bottom based on file creation timestamps recorded by the operating system.",
+        "correct": false,
+        "reason": "Terraform is declarative and builds a resource graph rather than executing imperatively based on OS timestamps."
+      }
+    ],
+    "ruleOfThumb": "Terraform evaluates all top-level .tf files in a module as one combined configuration and orders operations using dynamic dependency graphs."
+  },
+  {
+    "id": "terraform-20261211-1601-03-cb84df",
+    "domain": "t2",
+    "prompt": "A team using Terraform 1.10 or later wants to simplify their S3 backend setup by using AWS S3 native state locking instead of maintaining a separate Amazon DynamoDB table. Which attribute must be added to the backend s3 configuration block to enable this native locking feature?",
+    "options": [
+      {
+        "text": "Set use_lockfile = true in the backend s3 block.",
+        "correct": true,
+        "reason": "Starting in Terraform 1.10, the S3 backend supports native state locking backed by S3 lockfiles when use_lockfile is set to true."
+      },
+      {
+        "text": "Set dynamodb_table = s3-native in the backend s3 block.",
+        "correct": false,
+        "reason": "Setting dynamodb_table expects a real DynamoDB table name; s3-native is not a valid reserved value."
+      },
+      {
+        "text": "Set enable_s3_lock = true in the terraform block.",
+        "correct": false,
+        "reason": "There is no enable_s3_lock setting in the top-level terraform configuration block."
+      },
+      {
+        "text": "Set skip_metadata_api_check = false and lock_mechanism = s3 in the provider block.",
+        "correct": false,
+        "reason": "Backend settings must be defined inside the backend s3 block, not provider blocks, and lock_mechanism is an invalid parameter."
+      }
+    ],
+    "ruleOfThumb": "Enable S3 native backend state locking in modern Terraform by setting use_lockfile = true in the backend s3 configuration."
+  },
+  {
+    "id": "terraform-20261211-1601-04-163ec8",
+    "domain": "t2",
+    "prompt": "A security audit discovers that an AWS RDS master password is visible in plain text inside a remote backend terraform.tfstate file, even though the variable and output defining it were marked as sensitive = true. What is the underlying technical cause of this exposure?",
+    "options": [
+      {
+        "text": "Terraform state files store all resource attributes and outputs in unencrypted plain text within state, as sensitive attributes only redact CLI log output.",
+        "correct": true,
+        "reason": "The sensitive flag only prevents Terraform from printing values to stdout/CLI logs; it does not encrypt or obscure values saved in state files."
+      },
+      {
+        "text": "Marking an output as sensitive only redacts values in local CLI state files and does not apply to remote S3 backends.",
+        "correct": false,
+        "reason": "The sensitive flag behaves identically regardless of whether local or remote state backends are used."
+      },
+      {
+        "text": "The sensitive attribute was omitted from the provider block, causing Terraform to bypass state value masking.",
+        "correct": false,
+        "reason": "Provider blocks do not govern output sensitivity or state masking flags."
+      },
+      {
+        "text": "Using terraform_remote_state data sources automatically removes sensitive flags when state is read across workspaces.",
+        "correct": false,
+        "reason": "Sensitive flags are maintained when state outputs are consumed, but raw state files always retain plain text attribute values."
+      }
+    ],
+    "ruleOfThumb": "The sensitive = true flag prevents output display in logs and CLI outputs, but raw attribute values are always stored in plain text inside state files."
+  },
+  {
+    "id": "terraform-20261211-1601-05-261d8c",
+    "domain": "t2",
+    "prompt": "An engineer manages multiple environments using CLI workspaces named dev and prod. The backend configuration specifies key = env/terraform.tfstate in an S3 backend. What path in the S3 bucket does Terraform use to store the state file for the dev workspace?",
+    "options": [
+      {
+        "text": "env:/dev/env/terraform.tfstate",
+        "correct": true,
+        "reason": "For non-default CLI workspaces, the S3 backend prefixes the configured key path with env:/<workspace_name>/."
+      },
+      {
+        "text": "env/dev/terraform.tfstate",
+        "correct": false,
+        "reason": "Terraform does not replace path segments; it prepends the literal string env:/ workspace directory structure."
+      },
+      {
+        "text": "workspaces/dev/terraform.tfstate",
+        "correct": false,
+        "reason": "S3 backend does not use workspaces/ as a default folder prefix."
+      },
+      {
+        "text": "dev/env/terraform.tfstate",
+        "correct": false,
+        "reason": "The standard prefix format required by Terraform CLI workspace S3 backend handling is env:/<workspace>."
+      }
+    ],
+    "ruleOfThumb": "Non-default CLI workspace state files in standard backends are stored under the path prefix env:/<workspace_name>/<key>."
+  },
+  {
+    "id": "terraform-20261211-1601-06-b4f020",
+    "domain": "t3",
+    "prompt": "A lead developer refactors a monolithic root module by moving an existing inline resource named aws_sqs_queue.orders into a newly created module named module.orders_queue. Running terraform plan indicates that Terraform will destroy the existing queue and create a new one, causing data loss. Which solution updates the state address declaratively without destroying the resource?",
+    "options": [
+      {
+        "text": "Add a moved block to the configuration specifying from = aws_sqs_queue.orders and to = module.orders_queue.aws_sqs_queue.this.",
+        "correct": true,
+        "reason": "The moved block allows refactoring resource addresses in HCL declaratively, mapping historical state addresses to new module addresses without resource destruction."
+      },
+      {
+        "text": "Add lifecycle { create_before_destroy = true } inside the module sqs queue resource block.",
+        "correct": false,
+        "reason": "create_before_destroy alters replacement ordering but does not prevent Terraform from creating a new queue and destroying the old queue when addresses differ."
+      },
+      {
+        "text": "Add lifecycle { prevent_destroy = true } to the root module configuration block.",
+        "correct": false,
+        "reason": "prevent_destroy will cause terraform plan to throw an error when attempting recreation, rather than re-addressing state safely."
+      },
+      {
+        "text": "Execute terraform apply -replace=module.orders_queue.aws_sqs_queue.this during deployment.",
+        "correct": false,
+        "reason": "The -replace flag forces resource destruction and recreation, which directly violates the goal of zero data loss."
+      }
+    ],
+    "ruleOfThumb": "Use declarative moved blocks to refactor resource state addresses across modules without forcing resource destruction."
+  },
+  {
+    "id": "terraform-20261211-1601-07-e2edea",
+    "domain": "t3",
+    "prompt": "A module creates subnets using count = length(var.subnet_cidrs). When an engineer deletes an element from the middle of the var.subnet_cidrs list, terraform plan shows that Terraform will modify or recreate multiple downstream subnets whose CIDRs did not change. How should the configuration be refactored to prevent index shift side effects?",
+    "options": [
+      {
+        "text": "Replace the count meta-argument with for_each using a map or set of unique string identifiers.",
+        "correct": true,
+        "reason": "for_each keys resources by immutable string keys rather than zero-based list integers, insulating resource identities from ordering changes."
+      },
+      {
+        "text": "Add lifecycle { ignore_changes = [cidr_block] } to the subnet resource definition.",
+        "correct": false,
+        "reason": "ignore_changes ignores attribute value drift but cannot prevent state key displacement caused by count index shifts."
+      },
+      {
+        "text": "Pass the var.subnet_cidrs list into the zipmap function inside the count index expression.",
+        "correct": false,
+        "reason": "zipmap constructs maps but does not change the fundamental array-indexing mechanism of the count meta-argument."
+      },
+      {
+        "text": "Use the ignore_other_indexes attribute within the resource lifecycle block.",
+        "correct": false,
+        "reason": "There is no ignore_other_indexes attribute in Terraform resource lifecycle blocks."
+      }
+    ],
+    "ruleOfThumb": "Use for_each with unique string keys instead of count for dynamic resource lists to prevent index-shift resource recreations."
+  },
+  {
+    "id": "terraform-20261211-1601-08-fb3636",
+    "domain": "t4",
+    "prompt": "An organization needs to bring 50 existing AWS EC2 instances into Terraform state management using Terraform 1.5 declarative import functionality while minimizing manual coding and preventing drift. Which approach automatically generates the baseline HCL resource configurations for these imported instances?",
+    "options": [
+      {
+        "text": "Define declarative import blocks in configuration pointing target IDs to resource addresses, then run terraform plan -generate-config-out=generated.tf.",
+        "correct": true,
+        "reason": "Terraform 1.5+ supports import blocks combined with -generate-config-out to automatically produce corresponding HCL configuration files for existing infrastructure."
+      },
+      {
+        "text": "Run terraform import -auto-generate-hcl for each existing instance ID.",
+        "correct": false,
+        "reason": "The legacy terraform import CLI command requires manually written resource blocks before execution and does not feature an -auto-generate-hcl flag."
+      },
+      {
+        "text": "Create empty resource blocks for each instance and run terraform apply -refresh-only -out=generated.tf.",
+        "correct": false,
+        "reason": "The -refresh-only flag only reconciles existing state with remote objects; it does not import unmanaged resources or generate HCL code."
+      },
+      {
+        "text": "Execute terraform state add with the -generate-config flag during plan.",
+        "correct": false,
+        "reason": "terraform state add is an invalid CLI command for configuration generation."
+      }
+    ],
+    "ruleOfThumb": "Pair import blocks with terraform plan -generate-config-out=FILE.tf to automatically generate HCL for unmanaged resources."
+  },
+  {
+    "id": "terraform-20261211-1601-09-3e1014",
+    "domain": "t4",
+    "prompt": "An administrator manually modified a security group rule directly in the cloud console. A DevOps engineer needs to inspect this out-of-band drift and update the remote state file to match the actual infrastructure state, without modifying any live resources or running a standard plan and apply cycle. Which command sequence accomplishes this safely?",
+    "options": [
+      {
+        "text": "Run terraform plan -refresh-only to review detected drift, followed by terraform apply -refresh-only to update state.",
+        "correct": true,
+        "reason": "The -refresh-only mode updates Terraform state to match reality without proposing changes to remote infrastructure objects."
+      },
+      {
+        "text": "Run terraform apply -replace=aws_security_group_rule.allow_tls to force state synchronization.",
+        "correct": false,
+        "reason": "The -replace flag forces destruction and recreation of the live target resource, which alters active remote infrastructure."
+      },
+      {
+        "text": "Run terraform refresh followed by terraform plan -out=drift.tfplan.",
+        "correct": false,
+        "reason": "terraform refresh is deprecated because it modifies state immediately without interactive approval or previewing plan outputs."
+      },
+      {
+        "text": "Run terraform state sync --from-remote to update the local backend file.",
+        "correct": false,
+        "reason": "terraform state sync --from-remote is not a valid Terraform CLI command."
+      }
+    ],
+    "ruleOfThumb": "Use terraform plan -refresh-only and terraform apply -refresh-only to safely align state with real-world drift without modifying live resources."
+  },
+  {
+    "id": "terraform-20261211-1601-10-6e7069",
+    "domain": "t4",
+    "prompt": "An EC2 instance managed by Terraform has suffered file system corruption. The operator wants to force Terraform to destroy and recreate only this specific resource during the next plan/apply workflow, without altering HCL code or using the deprecated terraform taint command. What is the recommended CLI approach?",
+    "options": [
+      {
+        "text": "Execute terraform apply -replace=aws_instance.db or terraform plan -replace=aws_instance.db during execution.",
+        "correct": true,
+        "reason": "The -replace flag instructs Terraform to schedule a resource for replacement (destroy and recreate) in the target plan."
+      },
+      {
+        "text": "Execute terraform state force-replace aws_instance.db.",
+        "correct": false,
+        "reason": "There is no terraform state force-replace CLI command."
+      },
+      {
+        "text": "Execute terraform destroy -target=aws_instance.db -keep-state.",
+        "correct": false,
+        "reason": "The -keep-state flag does not exist, and targeted destroy removes resources without scheduling recreation."
+      },
+      {
+        "text": "Execute terraform plan -destroy-target=aws_instance.db.",
+        "correct": false,
+        "reason": "-destroy-target is an invalid Terraform CLI flag."
+      }
+    ],
+    "ruleOfThumb": "Replace deprecated terraform taint commands by passing -replace=ADDRESS to terraform plan or terraform apply."
+  },
+  {
+    "id": "terraform-20261211-1601-11-89fbc0",
+    "domain": "t1",
+    "prompt": "A DevOps team standardizes their CI/CD pipeline across multiple air-gapped environment runners. They commit root module .tf files and .terraform.lock.hcl to version control. During terraform init in an air-gapped runner operating on Linux AMD64, initialization fails because the lockfile only contains checksums for macOS ARM64 where it was generated, and the runner cannot query registry.terraform.io. What is the recommended solution to resolve this with minimal pipeline maintenance?",
+    "options": [
+      {
+        "text": "Run terraform providers lock -platform=linux_amd64 -platform=darwin_arm64 on an internet-connected workstation prior to committing the dependency lockfile.",
+        "correct": true,
+        "reason": "The terraform providers lock command allows engineers to pre-populate checksums for multiple target OS and architecture platforms into .terraform.lock.hcl so that air-gapped environments can verify providers without internet access."
+      },
+      {
+        "text": "Add .terraform.lock.hcl to .gitignore so that terraform init automatically generates a fresh lockfile inside the air-gapped runner.",
+        "correct": false,
+        "reason": "Ignoring the lockfile prevents version locking across environments, and an air-gapped runner cannot reach the internet to generate new checksum entries."
+      },
+      {
+        "text": "Pass the -upgrade flag to terraform init in the air-gapped CI/CD pipeline to bypass lockfile signature verification.",
+        "correct": false,
+        "reason": "The -upgrade flag updates version constraints to the newest acceptable versions; it does not bypass lockfile verification or allow internet-restricted downloading."
+      },
+      {
+        "text": "Set disable_checkpoint = true inside the terraform settings block to disable provider checksum validation.",
+        "correct": false,
+        "reason": "The disable_checkpoint setting disables anonymous telemetry updates from HashiCorp, not provider lockfile verification."
+      }
+    ],
+    "ruleOfThumb": "Use terraform providers lock with explicit -platform flags to pre-calculate provider checksums for multiple architectures in locked or air-gapped environments."
+  },
+  {
+    "id": "terraform-20261211-1601-12-3075b4",
+    "domain": "t1",
+    "prompt": "A platform team reorganizes a monolithic main.tf file into separate files named providers.tf, variables.tf, outputs.tf, and compute.tf within the same root directory. In compute.tf, a variable var.instance_count defined in variables.tf is referenced. An engineer expresses concern that compute.tf will fail because variables.tf appears after compute.tf alphabetically. How does Terraform handle file parsing within a single root module?",
+    "options": [
+      {
+        "text": "Terraform reads and merges all .tf files in a module into a single unified configuration graph regardless of filenames or alphabetical order.",
+        "correct": true,
+        "reason": "Terraform evaluates all configuration files in a module collectively as one continuous block of code, constructing an implicit graph independent of file names."
+      },
+      {
+        "text": "Terraform processes files in strict alphabetical order, requiring variables to be defined in files named alphabetically before compute resources.",
+        "correct": false,
+        "reason": "File naming order does not dictate evaluation order; Terraform builds a dependency graph from configuration blocks."
+      },
+      {
+        "text": "Terraform evaluates main.tf first and ignores all auxiliary files unless explicitly loaded via an include directive in the terraform block.",
+        "correct": false,
+        "reason": "Terraform automatically loads all files ending in .tf within the root directory without requiring explicit inclusion."
+      },
+      {
+        "text": "Terraform processes variables.tf and providers.tf first, but requires explicit depends_on meta-arguments for cross-file resource references.",
+        "correct": false,
+        "reason": "Cross-file references within the same module do not require depends_on declarations because all files belong to the same module namespace."
+      }
+    ],
+    "ruleOfThumb": "Terraform merges all .tf files in a single root module into one evaluation context, ignoring file split boundaries and alphabetical file names."
+  },
+  {
+    "id": "terraform-20261211-1601-13-40776a",
+    "domain": "t2",
+    "prompt": "An enterprise team is upgrading their AWS S3 remote backend configuration. Historically, they specified a separate DynamoDB table using the dynamodb_table attribute for state locking. To lower operational overhead and eliminate DynamoDB table provisioning, they want to utilize native S3 state locking capabilities provided by modern Terraform S3 backend functionality. Which configuration setting enables native S3 state locking?",
+    "options": [
+      {
+        "text": "Set use_lockfile = true inside the backend s3 configuration block.",
+        "correct": true,
+        "reason": "Modern S3 backends in Terraform support native state locking using S3 lockfiles directly without needing a DynamoDB table by specifying use_lockfile = true."
+      },
+      {
+        "text": "Set enable_lock = true and set lock_table = s3 inside the backend block.",
+        "correct": false,
+        "reason": "These attributes are non-existent invalid configuration keys for the S3 backend."
+      },
+      {
+        "text": "Set object_lock = true inside the terraform settings block.",
+        "correct": false,
+        "reason": "S3 Object Lock is an AWS S3 feature for write-once-read-many compliance, not a Terraform backend locking attribute."
+      },
+      {
+        "text": "Set force_s3_lock = true inside the AWS provider configuration block.",
+        "correct": false,
+        "reason": "Backend configurations are declared inside the backend block within the terraform block, not within provider blocks."
+      }
+    ],
+    "ruleOfThumb": "Native S3 backend locking without DynamoDB is enabled by setting use_lockfile = true in the backend s3 block."
+  },
+  {
+    "id": "terraform-20261211-1601-14-8092ca",
+    "domain": "t2",
+    "prompt": "A core networking team exports a database password from their root module using an output declared with sensitive = true. An application team imports this state into their own configuration using the terraform_remote_state data source. How does Terraform handle this sensitive value when read by the application team?",
+    "options": [
+      {
+        "text": "Terraform permits reading the sensitive output, but any resource attribute deriving value from it is marked as sensitive while still remaining unencrypted in raw state files.",
+        "correct": true,
+        "reason": "Setting sensitive = true masks output values in CLI output and marks derived attributes sensitive, but raw values remain readable plain text inside backend state files."
+      },
+      {
+        "text": "Terraform redacts the sensitive value in memory and returns null to the terraform_remote_state data source to prevent leaks.",
+        "correct": false,
+        "reason": "Terraform does not redact remote state values in memory; it allows child or remote callers to consume the actual value."
+      },
+      {
+        "text": "Terraform raises a security compilation error during plan unless allow_sensitive = true is explicitly set on the terraform_remote_state block.",
+        "correct": false,
+        "reason": "There is no allow_sensitive argument required on terraform_remote_state blocks."
+      },
+      {
+        "text": "Terraform automatically encrypts the specific output attribute inside the receiving module state file using asymmetric KMS keys.",
+        "correct": false,
+        "reason": "Terraform state output sensitivity flags do not trigger automatic item-level KMS field encryption inside state files."
+      }
+    ],
+    "ruleOfThumb": "Marking outputs sensitive prevents CLI console printing, but raw sensitive values are still stored in plain text inside state files."
+  },
+  {
+    "id": "terraform-20261211-1601-15-eb0993",
+    "domain": "t3",
+    "prompt": "A engineer needs to refactor two distinct resources, aws_instance.web_a and aws_instance.web_b, into a single resource block using for_each over a map. To prevent Terraform from destroying and recreating the live production virtual machines during the upcoming deployment, which block must be included in the code?",
+    "options": [
+      {
+        "text": "Add declarative moved blocks mapping the old addresses to the new for_each map key addresses, such as moved { from = aws_instance.web_a to = aws_instance.web[\"a\"] }.",
+        "correct": true,
+        "reason": "The moved block allows refactoring resource addresses in code so Terraform updates the state bindings without recreating infrastructure."
+      },
+      {
+        "text": "Add lifecycle { prevent_destroy = true } inside the new for_each resource block.",
+        "correct": false,
+        "reason": "prevent_destroy stops an operation and throws an error if a plan attempts destruction, but it does not re-map state addresses."
+      },
+      {
+        "text": "Run terraform state mv manually in the CLI during the pipeline run before running terraform plan.",
+        "correct": false,
+        "reason": "While state mv works, using declarative moved blocks in code is the modern, version-controlled standard that preserves refactoring intent across team members."
+      },
+      {
+        "text": "Add provider alias definitions matching each key in the for_each map.",
+        "correct": false,
+        "reason": "Provider aliases are used for managing multiple cloud provider configurations or regions, not for resource address refactoring."
+      }
+    ],
+    "ruleOfThumb": "Use declarative moved blocks in configuration to refactor resource addresses seamlessly without triggering infrastructure destruction."
+  },
+  {
+    "id": "terraform-20261211-1601-16-94cf96",
+    "domain": "t3",
+    "prompt": "A DevOps engineer receives two parallel lists of equal length: var.subnet_names (e.g. [\"public-1\", \"public-2\"]) and var.subnet_ids (e.g. [\"subnet-100\", \"subnet-200\"]). The engineer must transform these into a single map where subnet names are keys and subnet IDs are values to pass into a resource for_each. Which built-in function performs this construction directly?",
+    "options": [
+      {
+        "text": "zipmap(var.subnet_names, var.subnet_ids)",
+        "correct": true,
+        "reason": "The zipmap function constructs a map from a list of keys and a parallel list of values."
+      },
+      {
+        "text": "merge(var.subnet_names, var.subnet_ids)",
+        "correct": false,
+        "reason": "The merge function combines multiple maps or objects together into a single map, not two separate lists."
+      },
+      {
+        "text": "concat(var.subnet_names, var.subnet_ids)",
+        "correct": false,
+        "reason": "The concat function joins two or more lists into a single combined list."
+      },
+      {
+        "text": "tolist(var.subnet_names, var.subnet_ids)",
+        "correct": false,
+        "reason": "The tolist function converts a set to a list and takes only a single argument."
+      }
+    ],
+    "ruleOfThumb": "Use zipmap to pair a list of keys with a list of values into a single map structure."
+  },
+  {
+    "id": "terraform-20261211-1601-17-175b08",
+    "domain": "t3",
+    "prompt": "An organization mandates that an input variable named environment must strictly equal dev, stage, or prod. If an author inputs an invalid string like production, execution must stop during variable evaluation with a clear error message. Which block definition correctly enforces this constraint?",
+    "options": [
+      {
+        "text": "variable \"environment\" { type = string validation { condition = contains([\"dev\", \"stage\", \"prod\"], var.environment) error_message = \"Environment must be dev, stage, or prod.\" } }",
+        "correct": true,
+        "reason": "Input variable validation blocks require a condition returning a boolean and an error_message string explaining the constraint failure."
+      },
+      {
+        "text": "variable \"environment\" { type = string validation { condition = contains([\"dev\", \"stage\", \"prod\"], var.environment) } }",
+        "correct": false,
+        "reason": "Validation blocks require both the condition attribute and the error_message attribute."
+      },
+      {
+        "text": "variable \"environment\" { type = string condition { check = contains([\"dev\", \"stage\", \"prod\"], var.environment) message = \"Invalid environment\" } }",
+        "correct": false,
+        "reason": "The block name must be validation, using condition and error_message as internal parameters."
+      },
+      {
+        "text": "variable \"environment\" { type = string lifecycle { precondition { condition = contains([\"dev\", \"stage\", \"prod\"], var.environment) error_message = \"Invalid environment\" } } }",
+        "correct": false,
+        "reason": "Preconditions inside lifecycle blocks are used within resource and data source blocks, not variable declarations."
+      }
+    ],
+    "ruleOfThumb": "Input variable validation requires a validation block containing both a condition expression and an explicit error_message."
+  },
+  {
+    "id": "terraform-20261211-1601-18-3e13ea",
+    "domain": "t4",
+    "prompt": "An administrator modifies an S3 bucket lifecycle tag directly in the AWS Management Console out-of-band. The team wants to update their Terraform state file to reflect this real-world modification without altering any infrastructure resources and without applying changes from local configuration files. What is the correct sequence of operations?",
+    "options": [
+      {
+        "text": "Run terraform plan -refresh-only to inspect detected drift, then run terraform apply -refresh-only to update state.",
+        "correct": true,
+        "reason": "The -refresh-only flag reconciles state with real-world infrastructure changes without modifying managed infrastructure or applying local configuration edits."
+      },
+      {
+        "text": "Run terraform refresh followed immediately by terraform apply -auto-approve.",
+        "correct": false,
+        "reason": "terraform refresh is deprecated, and running terraform apply right after will attempt to overwrite the real-world drift with the local configuration state."
+      },
+      {
+        "text": "Run terraform state sync to reconcile remote changes directly into the state file.",
+        "correct": false,
+        "reason": "terraform state sync is an invalid non-existent CLI command."
+      },
+      {
+        "text": "Run terraform import on the bucket address to overwrite the existing state entry completely.",
+        "correct": false,
+        "reason": "Importing an already managed resource is unnecessary and will fail unless the state binding is manually removed first."
+      }
+    ],
+    "ruleOfThumb": "Use terraform plan -refresh-only and terraform apply -refresh-only to update state with real-world drift safely without modifying resources."
+  },
+  {
+    "id": "terraform-20261211-1601-19-fcaa1e",
+    "domain": "t4",
+    "prompt": "A platform engineer needs to bring an unmanaged existing security group sg-0a1b2c3d4e into Terraform control using modern declarative patterns. The engineer wants Terraform to generate the baseline HCL configuration code automatically to prevent manual coding errors. Which steps achieve this?",
+    "options": [
+      {
+        "text": "Add an import block to configuration specifying to = aws_security_group.legacy and id = \"sg-0a1b2c3d4e\", then execute terraform plan -generate-config-out=generated_sg.tf.",
+        "correct": true,
+        "reason": "Terraform supports declarative import blocks combined with plan -generate-config-out to automatically generate corresponding HCL resource code."
+      },
+      {
+        "text": "Execute terraform import -generate-file=generated_sg.tf aws_security_group.legacy sg-0a1b2c3d4e.",
+        "correct": false,
+        "reason": "The legacy CLI terraform import command does not support automatic HCL configuration code generation."
+      },
+      {
+        "text": "Declare an empty resource \"aws_security_group\" \"legacy\" {} block and run terraform apply -auto-generate-config.",
+        "correct": false,
+        "reason": "terraform apply does not feature an auto-generate flag; empty resource blocks fail validation or trigger resource destruction."
+      },
+      {
+        "text": "Run terraform state pull and convert the resulting JSON state into HCL using an external shell converter.",
+        "correct": false,
+        "reason": "State pull displays state data, but does not import unmanaged cloud resources or produce modular provider HCL configuration."
+      }
+    ],
+    "ruleOfThumb": "Use declarative import blocks along with terraform plan -generate-config-out to generate initial HCL code for unmanaged infrastructure."
+  },
+  {
+    "id": "terraform-20261211-1601-20-77da83",
+    "domain": "t4",
+    "prompt": "An engineer opens a GitHub Pull Request that modifies network settings in a repository connected to HCP Terraform. HCP Terraform automatically triggers a workspace run linked to the PR. How does this run operate, and how do policy sets (Sentinel or OPA) affect it?",
+    "options": [
+      {
+        "text": "HCP Terraform executes a speculative plan that evaluates policy sets against proposed changes without locking state or applying infrastructure modifications.",
+        "correct": true,
+        "reason": "Pull requests trigger speculative plans in HCP Terraform to validate plans and evaluate Sentinel/OPA policies in isolation without affecting state or real infrastructure."
+      },
+      {
+        "text": "HCP Terraform executes a standard apply run that locks state and provisions temporary resources, auto-destroying them after policy checks pass.",
+        "correct": false,
+        "reason": "Speculative plans do not lock remote state or provision temporary real-world infrastructure."
+      },
+      {
+        "text": "HCP Terraform runs a refresh-only plan that skips all policy evaluations until the Pull Request is merged into the default branch.",
+        "correct": false,
+        "reason": "Speculative plans perform full speculative planning and actively run policy checks to warn developers before merging."
+      },
+      {
+        "text": "HCP Terraform performs a dry-run apply that commits pending state changes to a temporary backend branch.",
+        "correct": false,
+        "reason": "State is not updated or committed during speculative plan runs."
+      }
+    ],
+    "ruleOfThumb": "VCS Pull Requests in HCP Terraform trigger speculative plans that test code and evaluate policy sets without locking state or applying changes."
+  }
+]
