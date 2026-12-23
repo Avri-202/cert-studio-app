@@ -1,0 +1,562 @@
+[
+  {
+    "id": "terraform-20261223-1120-01-87f392",
+    "domain": "t1",
+    "prompt": "A DevOps engineer has split a large Terraform configuration into multiple files: 'network.tf', 'compute.tf', and 'locals.tf', all within the same root directory. The engineer defines 'locals { env = \"prod\" }' in 'network.tf' and accidentally defines 'locals { env = \"production\" }' in 'locals.tf'. What occurs when running 'terraform plan'?",
+    "options": [
+      {
+        "text": "Terraform merges the local blocks and uses the value from the file that comes first alphabetically.",
+        "correct": false,
+        "reason": "Terraform does not resolve naming conflicts by alphabetical file priority."
+      },
+      {
+        "text": "Terraform throws a duplicate local value error because local names must be unique across all files in a module.",
+        "correct": true,
+        "reason": "Terraform treats all .tf files in a directory as a single module; global identifiers like locals or resources must be unique across the entire module."
+      },
+      {
+        "text": "Terraform overwrites the first value with the second value based on the order of file discovery.",
+        "correct": false,
+        "reason": "Terraform is declarative and does not allow implicit overwriting of defined identifiers within a module."
+      },
+      {
+        "text": "Terraform ignores the conflict unless both locals are referenced by a resource in the same file.",
+        "correct": false,
+        "reason": "Validation of unique names happens during the initial load of the configuration, regardless of whether they are referenced."
+      }
+    ],
+    "ruleOfThumb": "All files in a directory are merged into one module, so all top-level names must be unique."
+  },
+  {
+    "id": "terraform-20261223-1120-02-f1ca9e",
+    "domain": "t2",
+    "prompt": "Your organization uses an S3 backend with DynamoDB for state locking. A junior engineer marks a database password as 'sensitive = true' in the 'variables.tf' file and outputs it using an output block. Where can an unauthorized user with read-only access to the S3 bucket find the plaintext password?",
+    "options": [
+      {
+        "text": "The password is encrypted in the state file and cannot be read without the KMS key.",
+        "correct": false,
+        "reason": "Terraform stores sensitive values in plaintext within the state file; S3 encryption only protects the file at rest."
+      },
+      {
+        "text": "The password is only visible in the DynamoDB LockID table.",
+        "correct": false,
+        "reason": "The DynamoDB table only stores MD5 hashes and lock metadata, not resource attributes."
+      },
+      {
+        "text": "The password is stored in plaintext in the 'terraform.tfstate' file within the S3 bucket.",
+        "correct": true,
+        "reason": "Marking a variable as sensitive prevents it from appearing in CLI output, but it is always stored as plaintext in the state file."
+      },
+      {
+        "text": "The password is redacted in the state file but stored in the .terraform/ directory locally.",
+        "correct": false,
+        "reason": "State is not redacted in the backend, and the .terraform directory usually contains provider binaries, not the full state."
+      }
+    ],
+    "ruleOfThumb": "Sensitive values are only redacted from CLI output, never from the underlying state file."
+  },
+  {
+    "id": "terraform-20261223-1120-03-fc3e2d",
+    "domain": "t4",
+    "prompt": "You are managing a legacy AWS environment where several S3 buckets were created manually. You want to bring them under Terraform management using Terraform 1.7. Which approach requires the least manual HCL writing and ensures the state is updated correctly?",
+    "options": [
+      {
+        "text": "Use 'terraform import' for each bucket and manually write the resource blocks to match the current state.",
+        "correct": false,
+        "reason": "This is the legacy method and requires significant manual effort to match HCL to existing infrastructure."
+      },
+      {
+        "text": "Define 'import' blocks in your HCL and run 'terraform plan -generate-config-out=generated.tf'.",
+        "correct": true,
+        "reason": "Modern Terraform (1.5+) allows declarative import blocks that can automatically generate HCL code for existing resources."
+      },
+      {
+        "text": "Run 'terraform refresh' and then use 'terraform show' to copy-paste the output into a new file.",
+        "correct": false,
+        "reason": "Refresh only updates state for existing resources in HCL; it cannot discover or import new resources."
+      },
+      {
+        "text": "Use 'terraform state push' with a manually constructed JSON file representing the buckets.",
+        "correct": false,
+        "reason": "This is highly error-prone and not a standard workflow for importing resources."
+      }
+    ],
+    "ruleOfThumb": "Use import blocks with -generate-config-out for modern, declarative resource onboarding."
+  },
+  {
+    "id": "terraform-20261223-1120-04-2c27c5",
+    "domain": "t3",
+    "prompt": "You need to refactor a production module by renaming a resource from 'aws_instance.web_server' to 'aws_instance.application_node'. How can you achieve this without causing Terraform to destroy and recreate the virtual machine?",
+    "options": [
+      {
+        "text": "Update the HCL and run 'terraform apply -refresh-only'.",
+        "correct": false,
+        "reason": "Refresh-only only reconciles state with real-world drift; it does not handle HCL renames."
+      },
+      {
+        "text": "Add a 'moved' block in your HCL: 'moved { from = aws_instance.web_server to = aws_instance.application_node }'.",
+        "correct": true,
+        "reason": "The 'moved' block (introduced in 1.1) allows for state refactoring directly in code without manual CLI commands."
+      },
+      {
+        "text": "Use 'lifecycle { prevent_destroy = true }' on the original resource name.",
+        "correct": false,
+        "reason": "This would cause the apply to fail rather than successfully renaming the resource in the state."
+      },
+      {
+        "text": "Edit the 'terraform.tfstate' file manually to update the resource name.",
+        "correct": false,
+        "reason": "Manual state editing is dangerous and not recommended when native HCL features or CLI tools exist."
+      }
+    ],
+    "ruleOfThumb": "Use 'moved' blocks for refactoring resource names to avoid unnecessary recreation."
+  },
+  {
+    "id": "terraform-20261223-1120-05-406c0e",
+    "domain": "t2",
+    "prompt": "A team uses Terraform CLI with a remote S3 backend. They have created two workspaces: 'dev' and 'prod'. When the 'dev' workspace is active, where does Terraform look for the state file in the S3 bucket if the 'key' is set to 'network/terraform.tfstate'?",
+    "options": [
+      {
+        "text": "The state remains at 'network/terraform.tfstate' but uses a different DynamoDB table.",
+        "correct": false,
+        "reason": "Workspaces share the same backend configuration, including the DynamoDB table."
+      },
+      {
+        "text": "The state is stored at 'env:/dev/network/terraform.tfstate'.",
+        "correct": true,
+        "reason": "Standard backends (like S3) use the 'env:/' prefix followed by the workspace name for non-default workspaces."
+      },
+      {
+        "text": "The state is stored at 'network/terraform.tfstate.dev'.",
+        "correct": false,
+        "reason": "This is not the standard naming convention for S3 backend workspaces."
+      },
+      {
+        "text": "Terraform creates a separate S3 bucket named 'dev-network-terraform'.",
+        "correct": false,
+        "reason": "Workspaces use the same bucket but different paths (keys)."
+      }
+    ],
+    "ruleOfThumb": "CLI workspaces in remote backends typically use the 'env:/<name>' path prefix."
+  },
+  {
+    "id": "terraform-20261223-1120-06-c445a9",
+    "domain": "t4",
+    "prompt": "An administrator manually changed the instance type of an EC2 server in the AWS Console. You want to update your Terraform state to reflect this change without modifying the actual infrastructure or applying any configuration changes. Which command is most appropriate?",
+    "options": [
+      {
+        "text": "terraform apply -replace='aws_instance.server'",
+        "correct": false,
+        "reason": "This forces the recreation of the resource, which contradicts the requirement of not modifying infrastructure."
+      },
+      {
+        "text": "terraform plan -refresh-only",
+        "correct": false,
+        "reason": "This only generates a plan to show drift; it does not update the state file by itself."
+      },
+      {
+        "text": "terraform apply -refresh-only",
+        "correct": true,
+        "reason": "This command specifically updates the state file to match the current real-world infrastructure without attempting to change the infrastructure."
+      },
+      {
+        "text": "terraform state rm aws_instance.server",
+        "correct": false,
+        "reason": "This removes the resource from state management entirely rather than updating its attributes."
+      }
+    ],
+    "ruleOfThumb": "Use apply -refresh-only to reconcile state with manual real-world changes safely."
+  },
+  {
+    "id": "terraform-20261223-1120-07-8f5288",
+    "domain": "t3",
+    "prompt": "You are defining a list of subnets in a module. You need to ensure that if a subnet is removed from the middle of the list, only that subnet is deleted without triggering the recreation of all subsequent subnets. Which meta-argument should you use?",
+    "options": [
+      {
+        "text": "count",
+        "correct": false,
+        "reason": "Using count relies on index positions; removing an item shifts indices and causes recreation of subsequent resources."
+      },
+      {
+        "text": "for_each",
+        "correct": true,
+        "reason": "for_each uses keys to identify resources, making them independent of their order in the collection."
+      },
+      {
+        "text": "lifecycle { ignore_changes = [all] }",
+        "correct": false,
+        "reason": "This prevents Terraform from seeing changes to existing resources but doesn't solve the index-shift recreation problem."
+      },
+      {
+        "text": "depends_on",
+        "correct": false,
+        "reason": "depends_on manages creation order but does not influence how resources are indexed or identified in state."
+      }
+    ],
+    "ruleOfThumb": "Prefer for_each over count for collections where items might be added or removed from the middle."
+  },
+  {
+    "id": "terraform-20261223-1120-08-0f22fd",
+    "domain": "t1",
+    "prompt": "A developer runs 'terraform init' on a Windows machine. Later, another developer runs 'terraform init' on a Linux machine using the same configuration and the same '.terraform.lock.hcl' file. What is the primary purpose of this lock file in this multi-platform scenario?",
+    "options": [
+      {
+        "text": "It locks the state file so two people cannot run init at the same time.",
+        "correct": false,
+        "reason": "State locking is handled by the backend (e.g., DynamoDB), not the lock file."
+      },
+      {
+        "text": "It ensures that both developers use the exact same version and checksum of providers, even across different OS architectures.",
+        "correct": true,
+        "reason": "The lock file tracks provider versions and multiple platform-specific hashes to ensure consistency and security."
+      },
+      {
+        "text": "It stores the cached provider binaries so they don't need to be re-downloaded.",
+        "correct": false,
+        "reason": "Binaries are stored in the .terraform/ directory; the lock file only contains metadata."
+      },
+      {
+        "text": "It forces Terraform to use a specific version of the Terraform CLI.",
+        "correct": false,
+        "reason": "CLI version constraints are defined in the 'terraform' block, not the lock file."
+      }
+    ],
+    "ruleOfThumb": "The .terraform.lock.hcl file ensures provider version and checksum consistency across environments."
+  },
+  {
+    "id": "terraform-20261223-1120-09-f3a322",
+    "domain": "t4",
+    "prompt": "In HCP Terraform (formerly Terraform Cloud), a developer opens a Pull Request on a linked GitHub repository. A plan is automatically triggered. What is a defining characteristic of this 'speculative plan'?",
+    "options": [
+      {
+        "text": "It automatically applies the changes if the plan is successful.",
+        "correct": false,
+        "reason": "Speculative plans are for validation only and cannot be applied."
+      },
+      {
+        "text": "It can be applied manually by an administrator before the PR is merged.",
+        "correct": false,
+        "reason": "Speculative plans are strictly non-applyable; a plan must be triggered from a merge or manual run to be applyable."
+      },
+      {
+        "text": "It shows the potential changes and policy check results but cannot be applied to real infrastructure.",
+        "correct": true,
+        "reason": "Speculative plans provide feedback on the PR without allowing any changes to the state or infrastructure."
+      },
+      {
+        "text": "It does not check Sentinel or OPA policies to save on compute costs.",
+        "correct": false,
+        "reason": "Speculative plans are a primary integration point for policy-as-code checks."
+      }
+    ],
+    "ruleOfThumb": "Speculative plans in HCP Terraform are non-applyable plans used for PR feedback."
+  },
+  {
+    "id": "terraform-20261223-1120-10-c29e8a",
+    "domain": "t3",
+    "prompt": "You want to create a variable that accepts a map of tags, but you want to ensure that every map includes a 'Project' key and that its value is not empty. Which Terraform feature is best for this requirement?",
+    "options": [
+      {
+        "text": "A 'validation' block within the variable definition using the 'length' and 'lookup' functions.",
+        "correct": true,
+        "reason": "Validation blocks allow custom logic to enforce constraints on variable values before they are used."
+      },
+      {
+        "text": "A 'lifecycle' block with 'precondition' inside the resource.",
+        "correct": false,
+        "reason": "While possible, variable validation is the 'least-cost' check that fails earlier in the workflow."
+      },
+      {
+        "text": "The 'merge' function used in the resource block to force the key.",
+        "correct": false,
+        "reason": "Merge can provide default values but cannot validate that a user-provided value meets specific criteria."
+      },
+      {
+        "text": "A Sentinel policy in HCP Terraform.",
+        "correct": false,
+        "reason": "Sentinel is for organizational governance; local variable validation is better for module-level constraints."
+      }
+    ],
+    "ruleOfThumb": "Use variable validation blocks for early, module-specific input constraints."
+  },
+  {
+    "id": "terraform-20261223-1120-11-91d554",
+    "domain": "t1",
+    "prompt": "A DevOps team manages a multi-cloud environment using Terraform. Two developers are working on the same Git branch; one is on macOS and the other on Linux. After running 'terraform init', they notice that their '.terraform/' directories contain different binary files, but they must ensure they are using the exact same provider versions to avoid 'provider mismatch' errors in CI. Which file should be committed to version control to guarantee provider version consistency across different machines?",
+    "options": [
+      {
+        "text": "The .terraform/ directory",
+        "correct": false,
+        "reason": "This directory contains architecture-specific binaries and local cache data that should never be committed to version control."
+      },
+      {
+        "text": "The .terraform.lock.hcl file",
+        "correct": true,
+        "reason": "The dependency lock file records the specific provider versions and their checksums, ensuring all team members and CI/CD pipelines use the same versions."
+      },
+      {
+        "text": "The terraform.tfstate file",
+        "correct": false,
+        "reason": "The state file tracks managed infrastructure, not provider version constraints or installation metadata."
+      },
+      {
+        "text": "The .terraform.rc file",
+        "correct": false,
+        "reason": "This is a CLI configuration file used for local settings like plugin caches or credentials, not for locking project-specific provider versions."
+      }
+    ],
+    "ruleOfThumb": "Always commit the .terraform.lock.hcl file to ensure reproducible provider selection across different environments."
+  },
+  {
+    "id": "terraform-20261223-1120-12-81d50c",
+    "domain": "t2",
+    "prompt": "Your organization uses an S3 backend with DynamoDB locking for a production workspace. You decide to use Terraform CLI workspaces to manage 'dev' and 'prod' environments within the same configuration directory. When you switch to the 'prod' workspace and run 'terraform apply', where will Terraform store the state file in the S3 bucket?",
+    "options": [
+      {
+        "text": "In the root of the bucket named 'prod.tfstate'",
+        "correct": false,
+        "reason": "Terraform does not use the workspace name as a file extension in the root directory for S3 backends."
+      },
+      {
+        "text": "Under the path 'env:/prod/<key>'",
+        "correct": true,
+        "reason": "When using workspaces with the S3 backend, Terraform automatically prefixes the state path with 'env:/' followed by the workspace name."
+      },
+      {
+        "text": "In a separate S3 bucket automatically created for the 'prod' workspace",
+        "correct": false,
+        "reason": "Workspaces share the same backend configuration, including the bucket name, but use different paths within that bucket."
+      },
+      {
+        "text": "In the local 'terraform.tfstate.d/prod' directory",
+        "correct": false,
+        "reason": "This path is used for local state workspaces, not when a remote S3 backend is configured."
+      }
+    ],
+    "ruleOfThumb": "Remote backends store CLI workspaces under a specific prefix, typically 'env:/' followed by the workspace name."
+  },
+  {
+    "id": "terraform-20261223-1120-13-26fe7b",
+    "domain": "t4",
+    "prompt": "An engineer needs to migrate 50 existing AWS EC2 instances into a Terraform module. To minimize manual HCL coding and reduce the risk of human error, the engineer wants Terraform to automatically generate the resource blocks based on the current state of the AWS resources. Which workflow is most efficient using Terraform 1.5+?",
+    "options": [
+      {
+        "text": "Run 'terraform import' for each resource and manually write the HCL code",
+        "correct": false,
+        "reason": "This is the legacy method which requires manual HCL authoring before the import can succeed."
+      },
+      {
+        "text": "Use 'terraform plan -generate-config-out=generated.tf' with declarative 'import' blocks",
+        "correct": true,
+        "reason": "Modern Terraform allows defining 'import' blocks in HCL and using the CLI to generate the corresponding resource configuration automatically."
+      },
+      {
+        "text": "Use 'terraform apply -replace' to force Terraform to adopt the existing resources",
+        "correct": false,
+        "reason": "The -replace flag is used to destroy and recreate existing managed resources, not to import unmanaged ones."
+      },
+      {
+        "text": "Use the 'terraform_remote_state' data source to pull the metadata",
+        "correct": false,
+        "reason": "This data source is for reading outputs from other Terraform state files, not for importing external resources into the current state."
+      }
+    ],
+    "ruleOfThumb": "Use declarative import blocks and -generate-config-out to automate the creation of HCL for existing infrastructure."
+  },
+  {
+    "id": "terraform-20261223-1120-14-014469",
+    "domain": "t3",
+    "prompt": "You are refactoring a large Terraform configuration. You need to move an 'aws_instance' resource named 'web' from the root module into a child module named 'app_cluster' without causing Terraform to destroy and recreate the instance. What is the most modern and recommended way to achieve this?",
+    "options": [
+      {
+        "text": "Run 'terraform state mv aws_instance.web module.app_cluster.aws_instance.web'",
+        "correct": false,
+        "reason": "While functional, this is a manual CLI command that does not leave a record in the configuration code for other team members."
+      },
+      {
+        "text": "Use a 'moved' block in your HCL configuration",
+        "correct": true,
+        "reason": "The 'moved' block (introduced in 1.1) allows you to record refactoring in code, ensuring all team members' states are updated automatically during the next apply."
+      },
+      {
+        "text": "Set the 'lifecycle' argument 'prevent_destroy = true' on the resource",
+        "correct": false,
+        "reason": "This prevents destruction but will cause the 'terraform apply' to fail if the resource address changes, as Terraform will still attempt to delete the old address."
+      },
+      {
+        "text": "Delete the code and re-import it into the module",
+        "correct": false,
+        "reason": "This is operationally heavy and unnecessary given Terraform's built-in refactoring capabilities."
+      }
+    ],
+    "ruleOfThumb": "Use 'moved' blocks to handle resource renaming or module nesting changes directly in the HCL configuration."
+  },
+  {
+    "id": "terraform-20261223-1120-15-4ff7f2",
+    "domain": "t2",
+    "prompt": "A security audit reveals that a database password marked as 'sensitive = true' in a variable block is still visible to anyone with access to the remote S3 state bucket. Why is this happening?",
+    "options": [
+      {
+        "text": "The 'sensitive' attribute only masks values in CLI output, not in the state file",
+        "correct": true,
+        "reason": "The 'sensitive' flag is a UI hint for the CLI and logs; Terraform state files always store the full, plaintext values of all resources and variables."
+      },
+      {
+        "text": "The developer forgot to encrypt the S3 bucket with KMS",
+        "correct": false,
+        "reason": "While bucket encryption is a best practice, it does not change the fact that the 'sensitive' attribute doesn't apply to the state file content itself."
+      },
+      {
+        "text": "The backend configuration is missing the 'encrypt = true' flag",
+        "correct": false,
+        "reason": "This flag ensures the state is encrypted at rest in S3, but the question asks why it is visible in the state file (which is plaintext once decrypted/accessed)."
+      },
+      {
+        "text": "Sensitive values are only encrypted in HCP Terraform, not in S3 backends",
+        "correct": false,
+        "reason": "HCP Terraform encrypts state at rest, but the 'sensitive' attribute behavior regarding CLI output vs state content remains the same."
+      }
+    ],
+    "ruleOfThumb": "The 'sensitive' property only hides values from CLI output and logs; it does not encrypt or hide them within the state file."
+  },
+  {
+    "id": "terraform-20261223-1120-16-3e774a",
+    "domain": "t4",
+    "prompt": "A cloud administrator manually changed the instance type of a production server in the AWS Console to resolve an emergency performance issue. The Terraform configuration still references the old instance type. You want to update the Terraform state file to reflect this manual change without modifying any actual cloud resources or updating your HCL code yet. Which command should you use?",
+    "options": [
+      {
+        "text": "terraform apply -refresh-only",
+        "correct": true,
+        "reason": "The -refresh-only mode updates the state file to match the real-world infrastructure without proposing changes to the resources themselves."
+      },
+      {
+        "text": "terraform plan -out=sync.tfplan",
+        "correct": false,
+        "reason": "A standard plan will show the drift and propose a change to revert the manual modification to match the HCL."
+      },
+      {
+        "text": "terraform refresh",
+        "correct": false,
+        "reason": "While this works, 'terraform refresh' is deprecated in favor of 'terraform apply -refresh-only' which provides a plan-based workflow for state updates."
+      },
+      {
+        "text": "terraform state push",
+        "correct": false,
+        "reason": "This command is used to manually upload a local state file to a remote backend, not to sync state with provider APIs."
+      }
+    ],
+    "ruleOfThumb": "Use 'terraform apply -refresh-only' to synchronize the state file with manual out-of-band changes."
+  },
+  {
+    "id": "terraform-20261223-1120-17-090f55",
+    "domain": "t1",
+    "prompt": "A root module contains three files: 'network.tf', 'compute.tf', and 'storage.tf'. Each file contains different resource types. How does Terraform interpret these files when you run 'terraform plan'?",
+    "options": [
+      {
+        "text": "Terraform processes them alphabetically, so 'compute.tf' is evaluated first",
+        "correct": false,
+        "reason": "The filename order does not dictate the evaluation order of resources."
+      },
+      {
+        "text": "Terraform merges all .tf files in the directory into a single configuration and evaluates dependencies",
+        "correct": true,
+        "reason": "Terraform treats all .tf files in a single directory as part of the same module, regardless of how they are split into files."
+      },
+      {
+        "text": "Terraform only reads 'main.tf' unless other files are explicitly included",
+        "correct": false,
+        "reason": "Terraform automatically loads all files ending in .tf or .tf.json in the working directory."
+      },
+      {
+        "text": "Terraform requires a 'module' block in 'main.tf' to reference the other files",
+        "correct": false,
+        "reason": "Files within the same directory are part of the same module; 'module' blocks are only for calling external or sub-directories."
+      }
+    ],
+    "ruleOfThumb": "Terraform loads all .tf files in a directory and merges them; file organization is purely for human readability."
+  },
+  {
+    "id": "terraform-20261223-1120-18-fcfc1d",
+    "domain": "t3",
+    "prompt": "You are managing a set of AWS S3 buckets using a list of strings and the 'count' meta-argument. You need to remove the second item from the middle of the list. What is the most likely outcome of running 'terraform apply' after this change?",
+    "options": [
+      {
+        "text": "Terraform will only delete the bucket corresponding to the removed string",
+        "correct": false,
+        "reason": "Because 'count' is index-based, removing an item from the middle shifts the indices of all subsequent items, causing recreation or renaming."
+      },
+      {
+        "text": "Terraform will delete the removed bucket and update/recreate all buckets that followed it in the list",
+        "correct": true,
+        "reason": "The 'count' index is the unique identifier; shifting items in the list changes the index-to-value mapping for all items after the deletion point."
+      },
+      {
+        "text": "Terraform will fail with an 'Index Out of Bounds' error",
+        "correct": false,
+        "reason": "Terraform will not fail; it will simply recalculate the desired state based on the new list length."
+      },
+      {
+        "text": "Nothing will happen because Terraform identifies resources by their name, not their index",
+        "correct": false,
+        "reason": "When using 'count', the resource's identity is its index (e.g., aws_s3_bucket.example[1])."
+      }
+    ],
+    "ruleOfThumb": "Use 'for_each' instead of 'count' when managing collections where items might be added or removed from the middle."
+  },
+  {
+    "id": "terraform-20261223-1120-19-47643f",
+    "domain": "t4",
+    "prompt": "In HCP Terraform (formerly Terraform Cloud), a developer opens a Pull Request in a linked GitHub repository. A 'Speculative Plan' is automatically triggered. Which statement is true regarding this speculative plan?",
+    "options": [
+      {
+        "text": "It can be applied immediately if the Sentinel policies pass",
+        "correct": false,
+        "reason": "Speculative plans are for informational purposes only and cannot be applied to real infrastructure."
+      },
+      {
+        "text": "It updates the remote state file to lock the resources for the PR",
+        "correct": false,
+        "reason": "Speculative plans do not hold a state lock and do not modify the state file."
+      },
+      {
+        "text": "It shows the potential changes but cannot be applied to the infrastructure",
+        "correct": true,
+        "reason": "Speculative plans are designed to provide feedback on PRs without allowing the changes to be applied until the PR is merged."
+      },
+      {
+        "text": "It is only available for users with the 'Admin' permission level",
+        "correct": false,
+        "reason": "Speculative plans are a standard feature of the VCS workflow for anyone with read access to the PR."
+      }
+    ],
+    "ruleOfThumb": "Speculative plans in HCP Terraform are non-applyable plans used to preview changes in VCS pull requests."
+  },
+  {
+    "id": "terraform-20261223-1120-20-53a56b",
+    "domain": "t2",
+    "prompt": "A networking team manages the VPC infrastructure in one Terraform workspace, while the application team manages EC2 instances in another. The application team needs to reference the 'vpc_id' created by the networking team. How should the application team retrieve this value?",
+    "options": [
+      {
+        "text": "Hard-code the VPC ID in their variables file",
+        "correct": false,
+        "reason": "This creates a manual dependency and is prone to error if the VPC is recreated."
+      },
+      {
+        "text": "Use the 'terraform_remote_state' data source to read the networking workspace's outputs",
+        "correct": true,
+        "reason": "The 'terraform_remote_state' data source allows a configuration to access the root-level outputs of another state file."
+      },
+      {
+        "text": "Copy the networking state file into the application team's directory",
+        "correct": false,
+        "reason": "This is a security risk and leads to 'split-brain' scenarios where state files are out of sync."
+      },
+      {
+        "text": "Use a 'moved' block to transfer ownership of the VPC to the application team",
+        "correct": false,
+        "reason": "Moved blocks are for internal refactoring, not for sharing data between separate state files."
+      }
+    ],
+    "ruleOfThumb": "Use the 'terraform_remote_state' data source to share information between different Terraform configurations/workspaces."
+  }
+]
