@@ -15,7 +15,8 @@
     "banks/aws-auto-20261220-0959.json",
     "banks/aws-auto-20261221-1140.json",
     "banks/aws-auto-20261222-1116.json",
-    "banks/aws-auto-20261223-1120.json"
+    "banks/aws-auto-20261223-1120.json",
+    "banks/aws-auto-20261224-1118.json"
   ],
   "terraform": [
     "banks/tf-batch-01.json",
@@ -33,6 +34,7 @@
     "banks/terraform-auto-20261220-0959.json",
     "banks/terraform-auto-20261221-1140.json",
     "banks/terraform-auto-20261222-1116.json",
-    "banks/terraform-auto-20261223-1120.json"
+    "banks/terraform-auto-20261223-1120.json",
+    "banks/terraform-auto-20261224-1118.json"
   ]
 }
