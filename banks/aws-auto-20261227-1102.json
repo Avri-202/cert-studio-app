@@ -1,0 +1,562 @@
+[
+  {
+    "id": "aws-20261227-1102-01-8b538f",
+    "domain": "d4",
+    "prompt": "A company runs hundreds of stateless worker nodes processing high-throughput background analytics inside Amazon ECS on EC2. The jobs run for varying durations, take up to 6 hours, can be safely interrupted if needed, and must leverage the lowest possible compute cost without managing underlying infrastructure capacity. Which architectural approach minimizes cost while meeting these requirements?",
+    "options": [
+      {
+        "text": "Migrate the ECS tasks to AWS Fargate Spot.",
+        "correct": true,
+        "reason": "Fargate Spot runs serverless containers at up to 70 percent off regular Fargate prices, perfectly suiting fault-tolerant, interruptible workloads without EC2 management overhead."
+      },
+      {
+        "text": "Purchase Compute Savings Plans and run tasks on standard EC2 On-Demand instances.",
+        "correct": false,
+        "reason": "While Compute Savings Plans reduce costs, they still incur standard EC2 underlying instance charges and require infrastructure capacity management compared to serverless options."
+      },
+      {
+        "text": "Deploy an Amazon ECS cluster using EC2 Auto Scaling groups backed entirely by Spot Instances.",
+        "correct": false,
+        "reason": "This introduces unnecessary operational overhead for managing EC2 instances, patching, and handling capacity rebalancing that Fargate Spot eliminates."
+      },
+      {
+        "text": "Use standard Amazon ECS on EC2 with Reserved Instances.",
+        "correct": false,
+        "reason": "Reserved Instances lock the company into a 1- or 3-year commitment and do not provide the dynamic flexibility or lowest cost profile of spot-based serverless compute."
+      }
+    ],
+    "ruleOfThumb": "Always prefer Fargate Spot for fault-tolerant, interruptible containerized tasks requiring zero infrastructure management."
+  },
+  {
+    "id": "aws-20261227-1102-02-219dd0",
+    "domain": "d4",
+    "prompt": "A financial application stores millions of compliance audit logs in Amazon S3. Access frequency is extremely unpredictable: logs are heavily accessed for the first 30 days, accessed rarely for the next 90 days, and then accessed infrequently for audit purposes for up to 7 years. The company wants to minimize storage costs while avoiding retrieval charges for unpredictable access patterns. Which S3 storage optimization strategy is best?",
+    "options": [
+      {
+        "text": "Configure an S3 Lifecycle policy to transition objects directly to S3 Glacier Flexible Retrieval after 30 days.",
+        "correct": false,
+        "reason": "S3 Glacier Flexible Retrieval involves retrieval fees and timeframes, which makes it suboptimal if data access patterns remain unpredictable during the 30-to-120-day window."
+      },
+      {
+        "text": "Enable S3 Intelligent-Tiering across the entire bucket.",
+        "correct": true,
+        "reason": "S3 Intelligent-Tiering automatically moves data between frequent, infrequent, and archive access tiers based on changing access patterns without operational overhead or retrieval fees."
+      },
+      {
+        "text": "Use S3 Standard-Infrequent Access (S3 Standard-IA) for the entire lifecycle.",
+        "correct": false,
+        "reason": "S3 Standard-IA has minimum storage duration charges and does not automatically transition objects to cheaper archive tiers after 120 days."
+      },
+      {
+        "text": "Write a custom AWS Lambda function to inspect S3 access logs daily and move objects manually via S3 API calls.",
+        "correct": false,
+        "reason": "Building custom Lambda automation for lifecycle transitions introduces unnecessary operational complexity and maintenance overhead."
+      }
+    ],
+    "ruleOfThumb": "Select S3 Intelligent-Tiering when object access patterns are unknown, unpredictable, or changing frequently."
+  },
+  {
+    "id": "aws-20261227-1102-03-aece72",
+    "domain": "d1",
+    "prompt": "An enterprise organization with hundreds of AWS accounts managed via AWS Organizations wants to prevent any account within the production Organizational Unit (OU) from accidentally or maliciously deleting critical Amazon S3 audit log buckets. The solution must be centrally enforced and immune to local administrative overrides within the member accounts. What is the most effective way to achieve this?",
+    "options": [
+      {
+        "text": "Apply an IAM policy to all administrators in the member accounts denying s3:DeleteBucket.",
+        "correct": false,
+        "reason": "Local IAM policies can be modified or overridden by users with sufficient administrative permissions within the individual member account."
+      },
+      {
+        "text": "Apply a Service Control Policy (SCP) at the production OU root explicitly denying s3:DeleteBucket and s3:DeleteBucketPolicy.",
+        "correct": true,
+        "reason": "SCPs establish JSON permission guardrails across all accounts within an OU and cannot be overridden by local account administrators, including the root user."
+      },
+      {
+        "text": "Configure S3 Bucket Policies on every audit bucket to deny deletion from any principal outside the security account.",
+        "correct": false,
+        "reason": "While bucket policies help, they are decentralized, harder to audit across hundreds of accounts, and can sometimes be circumvented if the bucket policy itself is deleted by an account admin with root/admin access."
+      },
+      {
+        "text": "Use AWS IAM Access Analyzer to detect public buckets and alert when deletion attempts occur.",
+        "correct": false,
+        "reason": "IAM Access Analyzer detects unintended resource access and public exposure, but it does not proactively prevent destructive actions like bucket deletion."
+      }
+    ],
+    "ruleOfThumb": "Enforce preventative cross-account security guardrails using Service Control Policies (SCPs) at the OU level."
+  },
+  {
+    "id": "aws-20261227-1102-04-81369c",
+    "domain": "d1",
+    "prompt": "A company hosts a web application behind Amazon CloudFront. The underlying origin consists of an Application Load Balancer (ALB) in a private VPC subnet. Security policies dictate that the ALB must reject any inbound HTTP traffic that does not originate directly from CloudFront. How should the solutions architect configure this securely with the least operational overhead?",
+    "options": [
+      {
+        "text": "Configure CloudFront to send a custom secret HTTP header, and configure the ALB listener rule to drop requests lacking this header.",
+        "correct": false,
+        "reason": "Custom headers require manual secret rotation and custom application logic, and are prone to leakage or misconfiguration compared to native AWS mechanisms."
+      },
+      {
+        "text": "Configure CloudFront Origin Access Control (OAC) and update the ALB security group to allow inbound traffic only from CloudFront service prefixes.",
+        "correct": false,
+        "reason": "CloudFront OAC is designed for S3 and MediaStore origins; ALBs do not natively support OAC integration in the same manner as S3."
+      },
+      {
+        "text": "Integrate AWS WAF with the ALB and write custom regex rules to inspect CloudFront viewer signatures.",
+        "correct": false,
+        "reason": "AWS WAF adds unnecessary cost and complexity for simply restricting origin traffic when native prefix lists can be utilized."
+      },
+      {
+        "text": "Configure the ALB security group to allow inbound HTTP/HTTPS traffic only from the Managed Prefix List for Amazon CloudFront.",
+        "correct": true,
+        "reason": "CloudFront managed prefix lists contain the constantly updated IP address ranges of CloudFront edge nodes, securing the ALB efficiently at the network layer."
+      }
+    ],
+    "ruleOfThumb": "Protect non-S3 origins like ALBs from direct internet access by applying AWS Managed Prefix Lists for CloudFront to security groups."
+  },
+  {
+    "id": "aws-20261227-1102-05-1ff1f1",
+    "domain": "d2",
+    "prompt": "An enterprise web application running on Amazon EC2 instances behind an Application Load Balancer requires a multi-region Disaster Recovery (DR) strategy with an active-passive setup. The business mandates an RPO of less than 5 minutes and an RTO of less than 15 minutes. The database layer uses Amazon Aurora Global Database. Which architecture meets these criteria with the lowest cost and operational complexity?",
+    "options": [
+      {
+        "text": "A Pilot Light architecture where the primary region runs full capacity, and the secondary region keeps database replicas warm while compute and load balancing are provisioned via automation upon failover.",
+        "correct": true,
+        "reason": "Pilot Light keeps core data synchronized via Aurora Global Database while minimal compute runs, significantly lowering standby costs while meeting the RTO via rapid infrastructure deployment."
+      },
+      {
+        "text": "A Backup and Restore architecture where automated database snapshots are copied to the secondary region every 4 hours.",
+        "correct": false,
+        "reason": "Backup and Restore has an RPO of hours and an RTO of hours, failing to meet the strict 5-minute RPO and 15-minute RTO mandates."
+      },
+      {
+        "text": "A Multi-Site Active-Active architecture running identical full-scale production infrastructure in both regions simultaneously.",
+        "correct": false,
+        "reason": "While Multi-Site Active-Active provides near-zero RTO and RPO, it doubles the infrastructure running costs, violating the optimization constraint when Pilot Light suffices."
+      },
+      {
+        "text": "A Warm Standby architecture keeping all application servers, load balancers, and database clusters running at full scale in both regions.",
+        "correct": false,
+        "reason": "Warm Standby runs scaled-down production nodes continuously, which is more expensive than Pilot Light and exceeds the cost-efficiency requirement when rapid automation can scale up compute."
+      }
+    ],
+    "ruleOfThumb": "Balance DR cost and speed by using Pilot Light with Aurora Global Databases for strict RPO/RTO requirements without paying for duplicate compute."
+  },
+  {
+    "id": "aws-20261227-1102-06-f06aea",
+    "domain": "d2",
+    "prompt": "A critical financial transaction processing system uses Amazon SQS to decouple ingestion from processing. Due to strict compliance laws, processed financial records stored in Amazon S3 must be protected against accidental or malicious deletion or modification by any user, including the root account, for a mandatory retention period of 5 years. Which feature should be enabled on the S3 bucket?",
+    "options": [
+      {
+        "text": "S3 Cross-Region Replication to a separate backup account.",
+        "correct": false,
+        "reason": "Replication provides redundancy but does not prevent deletion or modification on the destination bucket unless Object Lock is also configured."
+      },
+      {
+        "text": "S3 Object Lock in Compliance Mode with a 5-year retention period.",
+        "correct": true,
+        "reason": "S3 Object Lock in Compliance mode prevents objects from being deleted or overwritten by any user, even the root account, for the specified retention duration."
+      },
+      {
+        "text": "S3 Object Lock in Governance Mode with a 5-year retention period.",
+        "correct": false,
+        "reason": "Governance mode allows users with specific IAM permissions to bypass or alter retention settings, failing strict compliance mandates where root override must be blocked."
+      },
+      {
+        "text": "AWS KMS key policy rotation combined with strict bucket versioning.",
+        "correct": false,
+        "reason": "Versioning allows restoring previous versions, but deleted objects (delete markers) can still be removed unless Object Lock prevents deletion entirely."
+      }
+    ],
+    "ruleOfThumb": "Enforce unalterable compliance retention for regulated data using S3 Object Lock in Compliance Mode."
+  },
+  {
+    "id": "aws-20261227-1102-07-d72a1d",
+    "domain": "d3",
+    "prompt": "An e-commerce platform experiences flash sales that cause sudden, massive spikes in incoming HTTP/HTTPS traffic. The application is hosted on Amazon EC2 instances behind an Application Load Balancer (ALB). During these traffic spikes, clients experience connection timeouts before the Auto Scaling group has time to spin up new EC2 instances. Which architecture change resolves this scaling bottleneck with the lowest operational overhead?",
+    "options": [
+      {
+        "text": "Migrate from an Application Load Balancer to a Network Load Balancer (NLB).",
+        "correct": false,
+        "reason": "While an NLB handles millions of requests per second at Layer 4 with extreme performance, it does not inspect HTTP traffic or provide intelligent content-based routing needed for web applications like an ALB."
+      },
+      {
+        "text": "Enable predictive scaling on the EC2 Auto Scaling group and configure Target Tracking scaling policies.",
+        "correct": true,
+        "reason": "Predictive scaling analyzes historical traffic patterns to forecast future traffic spikes and pre-emptively scale out EC2 capacity before load hits the application."
+      },
+      {
+        "text": "Replace the ALB with a Gateway Load Balancer (GWLB) to inspect and distribute traffic across security appliances.",
+        "correct": false,
+        "reason": "Gateway Load Balancer is designed for deploying and running third-party virtual appliances (firewalls/IDS/IPS), not for public web application load balancing."
+      },
+      {
+        "text": "Increase the maximum size of the EC2 Auto Scaling group and switch to manual scaling commands during sales events.",
+        "correct": false,
+        "reason": "Manual scaling is operationally burdensome, prone to human error, and reacts too slowly to sudden flash sales compared to automated predictive scaling."
+      }
+    ],
+    "ruleOfThumb": "Combine predictive scaling with reactive target tracking policies to handle flash sales without connection timeouts."
+  },
+  {
+    "id": "aws-20261227-1102-08-5061bb",
+    "domain": "d3",
+    "prompt": "A distributed data-intensive analytics application running on Amazon EC2 requires extremely low latency (sub-microsecond) and high network throughput between instances for tightly coupled HPC (High-Performance Computing) workloads. The instances must be placed close together within the same Availability Zone. Which placement strategy should the solutions architect use?",
+    "options": [
+      {
+        "text": "Deploy the instances across a Spread Placement Group.",
+        "correct": false,
+        "reason": "A Spread Placement Group places instances across distinct underlying hardware racks to minimize correlated failures, which increases network distance and is meant for high availability, not HPC latency."
+      },
+      {
+        "text": "Deploy the instances within a Cluster Placement Group.",
+        "correct": true,
+        "reason": "A Cluster Placement Group packs instances close together inside a single Availability Zone into a low-latency, high-bandwidth network fabric."
+      },
+      {
+        "text": "Deploy the instances across a Partition Placement Group.",
+        "correct": false,
+        "reason": "Partition Placement Groups divide instances across logical segments with separate racks to isolate hardware failures for large Hadoop or Cassandra clusters, not for tight HPC latency."
+      },
+      {
+        "text": "Deploy the instances across multiple Availability Zones with AWS Transit Gateway.",
+        "correct": false,
+        "reason": "Spanning multiple Availability Zones introduces network hop latency that violates the sub-microsecond requirements of tightly coupled HPC tasks."
+      }
+    ],
+    "ruleOfThumb": "Achieve maximum network throughput and minimal latency for HPC workloads using Cluster Placement Groups."
+  },
+  {
+    "id": "aws-20261227-1102-09-303a93",
+    "domain": "d3",
+    "prompt": "A multi-tier web application running on Amazon EC2 connects to an Amazon RDS for PostgreSQL database. During peak traffic hours, the database experiences high connection churn and CPU spikes caused by thousands of short-lived client connections opening and closing rapidly. The application code cannot be immediately refactored to implement connection pooling. What is the most effective architectural solution?",
+    "options": [
+      {
+        "text": "Scale up the RDS PostgreSQL instance to a larger instance class with more vCPUs and RAM.",
+        "correct": false,
+        "reason": "Scaling up brute-forces the symptom but does not address the core issue of connection overhead and thread thrashing caused by connection churn."
+      },
+      {
+        "text": "Deploy Amazon RDS Proxy in front of the RDS PostgreSQL database.",
+        "correct": true,
+        "reason": "RDS Proxy pools and shares database connections, reducing memory and CPU overhead on RDS from connection churn and protecting the database from overload without application code changes."
+      },
+      {
+        "text": "Add multiple Read Replicas across multiple Availability Zones and distribute read queries.",
+        "correct": false,
+        "reason": "Read replicas help scale read throughput, but they do not solve connection churn or thread thrashing on write/connection handling."
+      },
+      {
+        "text": "Place Amazon ElastiCache for Redis in front of the database to cache SQL queries.",
+        "correct": false,
+        "reason": "While ElastiCache caches query results, it does not fix the connection storm and high connection churn directed at the underlying PostgreSQL database engine."
+      }
+    ],
+    "ruleOfThumb": "Deploy Amazon RDS Proxy to absorb connection storms and provide efficient connection pooling without application rewrites."
+  },
+  {
+    "id": "aws-20261227-1102-10-ec6419",
+    "domain": "d4",
+    "prompt": "An enterprise analytics team runs heavy ad-hoc SQL queries against petabytes of data stored in Amazon S3. Queries are sporadic, occurring unpredictably throughout the month, with days of zero activity followed by heavy parallel query runs. Management wants to eliminate the cost of maintaining idle provisioned data warehouse clusters while maintaining fast query performance. Which AWS service best fits this scenario?",
+    "options": [
+      {
+        "text": "Amazon Redshift Serverless",
+        "correct": true,
+        "reason": "Redshift Serverless automatically provisions and scales data warehouse compute capacity based on workload demand, charging only for compute used during query execution and scaling to zero when idle."
+      },
+      {
+        "text": "Amazon RDS for PostgreSQL with provisioned IOPS SSD storage.",
+        "correct": false,
+        "reason": "RDS for PostgreSQL is a transactional (OLTP) database ill-suited for petabyte-scale analytical queries and requires continuous provisioned instance uptime."
+      },
+      {
+        "text": "Amazon Redshift provisioned cluster with multi-node RA3 instances.",
+        "correct": false,
+        "reason": "Provisioned Redshift clusters incur continuous hourly costs regardless of whether queries are running, making it inefficient for sporadic workloads."
+      },
+      {
+        "text": "Amazon Athena querying S3 directly with a provisioned concurrency scaling limit.",
+        "correct": false,
+        "reason": "While Athena is serverless and queries S3 directly, Redshift Serverless provides advanced data warehouse features, native materialized views, and consistent analytical performance for heavy enterprise reporting."
+      }
+    ],
+    "ruleOfThumb": "Select Amazon Redshift Serverless for periodic, heavy analytical SQL workloads to pay only for active compute time."
+  },
+  {
+    "id": "aws-20261227-1102-11-56e54e",
+    "domain": "d1",
+    "prompt": "A multinational financial enterprise operates an AWS Organization with hundreds of member accounts. The security team requires that all Amazon S3 buckets created across any existing or future account must automatically enforce server-side encryption with AWS KMS (SSE-KMS) and block public access. The solution must be centrally managed and prevent developers from bypassing or disabling these restrictions. Which approach satisfies these requirements with the least operational overhead?",
+    "options": [
+      {
+        "text": "Apply a Service Control Policy (SCP) at the root organizational unit level that explicitly denies s3:PutBucketPolicy and s3:PutBucketEncryption actions if encryption or public access blocks are omitted.",
+        "correct": false,
+        "reason": "SCPs cannot conditionally mandate compliance actions or inspect bucket payload configurations such as encryption settings; they are boundary limiters rather than configuration enforcers."
+      },
+      {
+        "text": "Implement AWS CloudTrail and Amazon EventBridge rules in a security account to trigger an AWS Lambda function whenever a CreateBucket event occurs, which automatically applies the required bucket policy and encryption.",
+        "correct": false,
+        "reason": "This is a reactive remediation pattern with a race condition window where a bucket could be public before Lambda executes, introducing compliance risk."
+      },
+      {
+        "text": "Deploy AWS Control Tower and utilize AWS Config managed rules combined with AWS Systems Manager automation documents to remediate non-compliant buckets asynchronously.",
+        "correct": false,
+        "reason": "While this works, it is reactive and leaves a window of non-compliance, failing to meet the proactive prevention standard required for financial compliance."
+      },
+      {
+        "text": "Deploy AWS Organizations Service Control Policies (SCPs) to prevent disabling security controls, and use Amazon S3 Centralized Bucket Policies enforced via AWS CloudFormation guardrails or AWS Organizations Resource Control Policies (RCPs).",
+        "correct": true,
+        "reason": "Using RCPs or organization-wide guardrails combined with preventive SCPs ensures proactive enforcement without relying on reactive remediation."
+      }
+    ],
+    "ruleOfThumb": "Use preventive AWS Organizations features like SCPs and RCPs to block non-compliant resource creation proactively rather than relying on reactive Lambda remediation."
+  },
+  {
+    "id": "aws-20261227-1102-12-378e63",
+    "domain": "d1",
+    "prompt": "An enterprise web application hosted on Amazon EC2 behind an Application Load Balancer needs to securely ingest external API traffic. The security team mandates that client connections must terminate at the ALB using TLS 1.3, and traffic from the ALB to the backend EC2 instances must be fully encrypted using mutual TLS (mTLS) with validation against a private internal Certificate Authority (CA) managed in AWS Certificate Manager (ACM). How should this architecture be implemented?",
+    "options": [
+      {
+        "text": "Configure an ACM public certificate on the ALB listener for client termination, and configure ACM private CA issued certificates on the EC2 instances, enabling trust validation through target group attributes.",
+        "correct": true,
+        "reason": "ALB target groups support mTLS authentication where the load balancer validates the backend instance certificate against an ACM Private CA trust store."
+      },
+      {
+        "text": "Terminate TLS on a Network Load Balancer (NLB) using a self-signed certificate, pass TCP traffic directly to EC2 instances, and configure application-level TLS termination.",
+        "correct": false,
+        "reason": "An NLB operating at layer 4 cannot perform TLS termination and mTLS backend validation natively with ACM public/private certificates in the same manner as an ALB."
+      },
+      {
+        "text": "Install self-signed certificates on both the ALB and EC2 instances, using AWS Secrets Manager to rotate certificates every 30 days.",
+        "correct": false,
+        "reason": "Self-signed certificates managed via Secrets Manager add immense operational overhead and do not natively integrate with ALB target group trust stores for managed mTLS."
+      },
+      {
+        "text": "Use Amazon CloudFront in front of the ALB to handle TLS 1.3 termination, and configure origin request policies to pass client certificates to the EC2 instances.",
+        "correct": false,
+        "reason": "CloudFront does not support forwarding raw client certificates for mTLS validation to backend origins in a standard ALB configuration."
+      }
+    ],
+    "ruleOfThumb": "ALB supports end-to-end encryption including backend mTLS authentication by validating target certificates against an ACM Private CA trust store."
+  },
+  {
+    "id": "aws-20261227-1102-13-bae48f",
+    "domain": "d2",
+    "prompt": "A mission-critical order processing system uses Amazon Aurora PostgreSQL as its primary database. The business continuity plan mandates an RPO (Recovery Point Objective) of zero and an RTO (Recovery Time Objective) of less than 60 seconds across two AWS Regions. The architecture must handle regional network partitions automatically without manual DNS cutovers. Which database architecture meets these constraints?",
+    "options": [
+      {
+        "text": "Deploy a standard Aurora PostgreSQL cluster in the primary region with a Cross-Region Read Replica in the disaster recovery region, promoting the replica via AWS CLI scripts during an outage.",
+        "correct": false,
+        "reason": "Promoting a cross-region read replica involves replication lag, resulting in an RPO greater than zero and an RTO of several minutes due to manual promotion steps."
+      },
+      {
+        "text": "Configure an Aurora Global Database spanning the two regions with one primary write region and one secondary read-with-serverless scaling region, utilizing managed fast regional failover.",
+        "correct": true,
+        "reason": "Aurora Global Database uses storage-level replication with typical replication lag under a second, providing an RPO near zero and managed RTO under a minute for unplanned outages."
+      },
+      {
+        "text": "Implement Amazon RDS Multi-AZ deployments in both regions and use AWS Database Migration Service (DMS) for continuous bidirectional replication.",
+        "correct": false,
+        "reason": "DMS introduces significant replication lag and operational complexity, making it unsuitable for guaranteed RPO=0 over regional failovers."
+      },
+      {
+        "text": "Deploy a multi-master Aurora PostgreSQL cluster across the two regions using standard PostgreSQL logical replication over VPC peering.",
+        "correct": false,
+        "reason": "Aurora PostgreSQL does not support multi-master configurations across regions natively; multi-master is restricted to specific legacy MySQL engine versions."
+      }
+    ],
+    "ruleOfThumb": "Use Aurora Global Database for cross-region disaster recovery with sub-second replication lag and rapid managed failover capabilities."
+  },
+  {
+    "id": "aws-20261227-1102-14-e00872",
+    "domain": "d2",
+    "prompt": "An insurance application processes claims through an AWS Lambda function triggered by an Amazon SQS standard queue. During peak hours, upstream spikes flood the queue with millions of messages, overwhelming downstream legacy third-party APIs called by the Lambda function and causing cascading timeouts. The system must smooth out traffic spikes, throttle calls to the legacy API, and guarantee that no claim messages are lost. Which pattern should be implemented?",
+    "options": [
+      {
+        "text": "Increase the Lambda function concurrency limit and add an Amazon SNS topic in front of the SQS queue to broadcast messages faster.",
+        "correct": false,
+        "reason": "Increasing concurrency and adding SNS will only hammer the downstream legacy API faster, exacerbating the timeouts."
+      },
+      {
+        "text": "Migrate the SQS standard queue to an SQS FIFO queue and configure message group IDs based on claim types.",
+        "correct": false,
+        "reason": "FIFO queues restrict throughput and do not solve the problem of downstream API rate limits; they only enforce strict ordering per group."
+      },
+      {
+        "text": "Place an Amazon API Gateway HTTP API configured with rate limiting and usage plans between the Lambda function and the third-party legacy API.",
+        "correct": false,
+        "reason": "API Gateway throttles outbound requests, but if Lambda invokes it synchronously inside a loop, it will cause Lambda execution timeouts and retry loops back into SQS."
+      },
+      {
+        "text": "Configure the Lambda event source mapping with a reduced batch size, implement reserved concurrency on the Lambda function, and configure a dead-letter queue (DLQ) with a redrive policy.",
+        "correct": true,
+        "reason": "Configuring reserved concurrency directly limits the maximum concurrent invocations of the Lambda function, effectively throttling downstream requests while SQS safely buffers the excess messages."
+      }
+    ],
+    "ruleOfThumb": "Control downstream system load from event-driven architectures by setting Lambda reserved concurrency to throttle processing speed while SQS buffers incoming spikes."
+  },
+  {
+    "id": "aws-20261227-1102-15-4bcf10",
+    "domain": "d4",
+    "prompt": "An enterprise runs a data analytics platform processing terabytes of transient log data daily on Amazon EC2 c6g.metal instances. The workloads are highly fault-tolerant, can be interrupted at any time with a 2-minute warning, and run 24/7. Finance requires the lowest possible compute cost without committing to long-term reserved capacity. Which pricing and instance acquisition strategy should be implemented?",
+    "options": [
+      {
+        "text": "Purchase Compute Savings Plans for a 3-year term with no upfront payment to cover all c6g.metal usage.",
+        "correct": false,
+        "reason": "Savings Plans involve multi-year financial commitments, whereas the requirement states no long-term commitments should be made if avoidable."
+      },
+      {
+        "text": "Utilize Amazon EC2 Spot Instances backed by an Auto Scaling group with a mixed instances policy and capacity-optimized allocation strategy, combined with Amazon EC2 Spot Instance interruption notices.",
+        "correct": true,
+        "reason": "Spot Instances offer up to 90% discount, and using the capacity-optimized allocation strategy with ARM-based Graviton instances (c6g) provides maximum cost savings and high availability for fault-tolerant workloads."
+      },
+      {
+        "text": "Deploy Amazon EC2 Dedicated Hosts running c6g.metal instances to secure maximum volume discounts.",
+        "correct": false,
+        "reason": "Dedicated Hosts are the most expensive EC2 pricing model because you pay for the entire physical hardware regardless of utilization."
+      },
+      {
+        "text": "Purchase Amazon EC2 Reserved Instances for a 1-year term with all upfront payment.",
+        "correct": false,
+        "reason": "Reserved Instances require financial commitment and do not match the flexibility or cost savings of Spot Instances for fault-tolerant workloads."
+      }
+    ],
+    "ruleOfThumb": "Leverage EC2 Spot Instances with capacity-optimized allocation strategies for fault-tolerant, batch, and analytics workloads to achieve up to 90% cost reduction."
+  },
+  {
+    "id": "aws-20261227-1102-16-94c325",
+    "domain": "d4",
+    "prompt": "A media streaming company stores petabytes of video assets in Amazon S3. Access patterns vary wildly: newly ingested assets are accessed heavily for 30 days, rarely accessed between 31 and 90 days, and accessed unpredictably thereafter. The company wants to minimize storage costs without manually defining lifecycle rules for every prefix or risking retrieval latency penalties for frequently accessed files. Which S3 storage feature provides the most cost-effective solution?",
+    "options": [
+      {
+        "text": "Configure S3 Lifecycle policies to transition objects to S3 Standard-Infrequent Access (S3 Standard-IA) after 30 days and S3 Glacier Flexible Retrieval after 90 days.",
+        "correct": false,
+        "reason": "Static lifecycle policies do not adapt to unpredictable access patterns and can incur retrieval fees or performance hits if objects are accessed frequently after transition."
+      },
+      {
+        "text": "Enable S3 Intelligent-Tiering across the bucket to automatically move objects between frequent, infrequent, and archive access tiers based on changing access patterns without operational overhead.",
+        "correct": true,
+        "reason": "S3 Intelligent-Tiering automatically moves data between access tiers based on actual access patterns with no retrieval fees, perfectly matching unpredictable workloads."
+      },
+      {
+        "text": "Move all objects immediately to S3 Glacier Deep Archive upon upload using a custom Lambda function triggered by S3 event notifications.",
+        "correct": false,
+        "reason": "S3 Glacier Deep Archive has hours of retrieval latency, making it unusable for video assets that may be accessed unpredictably."
+      },
+      {
+        "text": "Use Amazon S3 One Zone-Infrequent Access for all data stored past 30 days to save 20% compared to Standard-IA.",
+        "correct": false,
+        "reason": "S3 One Zone-IA lacks multi-AZ resilience and does not automatically tier data based on access frequency."
+      }
+    ],
+    "ruleOfThumb": "Use S3 Intelligent-Tiering for data with unknown or changing access patterns to automatically optimize storage costs without retrieval charges."
+  },
+  {
+    "id": "aws-20261227-1102-17-f97f19",
+    "domain": "d3",
+    "prompt": "An enterprise web application experiences unpredictable traffic surges. The backend database layer consists of Amazon Aurora MySQL, which suffers from high read latency during flash sales due to millions of repetitive read queries for catalog items. The database CPU utilization spikes, threatening availability. The architecture requires a caching layer that reduces database load, handles high concurrency, and supports automatic item eviction when data changes. Which service and design pattern should be deployed?",
+    "options": [
+      {
+        "text": "Deploy Amazon DynamoDB accelerator (DAX) in front of the Aurora database cluster to cache SQL query results.",
+        "correct": false,
+        "reason": "DAX is specifically designed as an in-memory cache for Amazon DynamoDB, not for relational databases like Aurora MySQL."
+      },
+      {
+        "text": "Implement Amazon ElastiCache for Redis in Cluster Mode with application-level cache-aside logic and write-through invalidation.",
+        "correct": true,
+        "reason": "ElastiCache for Redis provides ultra-fast in-memory caching that absorbs repetitive read traffic, significantly lowering relational database CPU utilization."
+      },
+      {
+        "text": "Attach Amazon Elastic File System (EFS) in Max I/O mode to all web servers and store serialized query results in shared files.",
+        "correct": false,
+        "reason": "EFS is a shared network file system, not an in-memory caching engine, and would introduce immense latency and file-locking bottlenecks."
+      },
+      {
+        "text": "Configure additional Aurora MySQL Read Replicas behind an Application Load Balancer to distribute read traffic.",
+        "correct": false,
+        "reason": "While read replicas help scale reads, they still execute queries against storage engines and do not provide sub-millisecond in-memory caching performance like ElastiCache."
+      }
+    ],
+    "ruleOfThumb": "Deploy Amazon ElastiCache for Redis in front of relational databases using a cache-aside pattern to mitigate read-heavy bottlenecks and lower database CPU load."
+  },
+  {
+    "id": "aws-20261227-1102-18-acdfbb",
+    "domain": "d3",
+    "prompt": "A high-performance computing (HPC) financial simulation workload running on Amazon EC2 instances requires extremely high packet rates (packets per second), low latency, and tight inter-node communication across instances. The workload cannot tolerate jitter caused by traditional virtualized network interfaces. Which AWS feature must be used when launching the EC2 instances?",
+    "options": [
+      {
+        "text": "Launch the instances in a Cluster Placement Group and attach Elastic Fabric Adapter (EFA) network interfaces.",
+        "correct": true,
+        "reason": "Cluster Placement Groups pack instances close together inside an Availability Zone for low-latency network performance, while EFA provides bypass-kernel capabilities for HPC workloads."
+      },
+      {
+        "text": "Deploy the instances across a Spread Placement Group spanning multiple AWS Regions.",
+        "correct": false,
+        "reason": "Spread Placement Groups place instances on distinct underlying hardware to reduce correlated failures, and cannot span across multiple AWS Regions."
+      },
+      {
+        "text": "Configure an AWS Transit Gateway with multicast enabled connecting multiple VPCs across different Availability Zones.",
+        "correct": false,
+        "reason": "Transit Gateway handles inter-VPC and hybrid routing, but does not provide the low-level kernel bypass and bare-metal networking performance required for inter-node HPC simulation."
+      },
+      {
+        "text": "Attach multiple standard Elastic Network Interfaces (ENIs) to each EC2 instance and bond them using Linux network bonding drivers.",
+        "correct": false,
+        "reason": "Standard ENIs are subject to virtualized network overhead and virtualization jitter, failing to meet extreme HPC networking requirements."
+      }
+    ],
+    "ruleOfThumb": "Combine Cluster Placement Groups and Elastic Fabric Adapters (EFAs) for HPC and tightly-coupled workloads requiring low-latency, high-throughput node communication."
+  },
+  {
+    "id": "aws-20261227-1102-19-93954d",
+    "domain": "d4",
+    "prompt": "A company runs microservices inside Amazon ECS with AWS Fargate. The architecture includes private subnets with Interface VPC Endpoints (AWS PrivateLink) for accessing AWS services such as Amazon S3 and Amazon DynamoDB. As the number of tasks scales into the thousands, the cost of VPC Endpoint interface hours and data processing charges begins to exceed the cost of running the Fargate tasks. How can the enterprise optimize network architecture costs while maintaining security compliance?",
+    "options": [
+      {
+        "text": "Replace all Interface VPC Endpoints with a single public NAT Gateway in each Availability Zone.",
+        "correct": false,
+        "reason": "Routing traffic to public AWS endpoints via a NAT Gateway incurs hourly NAT charges and high per-GB data processing fees, and exposes traffic to the public internet routing path."
+      },
+      {
+        "text": "Remove VPC Endpoints and configure ECS tasks with public IP addresses so they communicate directly over the internet via an Internet Gateway.",
+        "correct": false,
+        "reason": "Assigning public IP addresses to microservices handling sensitive data violates core security compliance and enterprise architecture standards."
+      },
+      {
+        "text": "Utilize Gateway VPC Endpoints for Amazon S3 and Amazon DynamoDB, as they do not incur hourly charges or data processing fees.",
+        "correct": true,
+        "reason": "Gateway VPC Endpoints for S3 and DynamoDB are free of hourly endpoint charges and data processing fees, making them a cost-effective replacement for Interface Endpoints for those specific services."
+      },
+      {
+        "text": "Route all S3 and DynamoDB traffic through an AWS Client VPN endpoint deployed in a shared services VPC.",
+        "correct": false,
+        "reason": "Client VPN endpoints are designed for remote user connections, not for high-throughput microservice-to-AWS-service communication."
+      }
+    ],
+    "ruleOfThumb": "Always use Gateway VPC Endpoints for Amazon S3 and DynamoDB instead of Interface VPC Endpoints to eliminate hourly fees and data processing costs."
+  },
+  {
+    "id": "aws-20261227-1102-20-cbef91",
+    "domain": "d3",
+    "prompt": "An international e-commerce platform is deploying a new checkout service. Customers across North America, Europe, and Asia will access the service. The architecture must minimize connection establishment latency, provide static IP addresses for client DNS configurations, and route user traffic over the AWS global network rather than the public internet as quickly as possible. Which AWS service provides this capability?",
+    "options": [
+      {
+        "text": "Amazon Route 53 with Geoproximity Routing and weighted resource record sets pointing to multiple regional Application Load Balancers.",
+        "correct": false,
+        "reason": "Route 53 routing policies still rely on standard public DNS resolution and public internet routing paths after initial resolution, rather than entering the AWS global network at the edge."
+      },
+      {
+        "text": "AWS Global Accelerator configured with static anycast IP addresses that route user traffic to regional Application Load Balancers via the AWS global network.",
+        "correct": true,
+        "reason": "AWS Global Accelerator provides static anycast IP addresses that ingest traffic at the closest AWS edge location and transport it over the private AWS global network to optimal regional endpoints."
+      },
+      {
+        "text": "Amazon CloudFront web distribution configured with custom origin request headers and dynamic content acceleration enabled.",
+        "correct": false,
+        "reason": "While CloudFront caches content at the edge, Global Accelerator is specifically optimized for TCP and UDP traffic proxying (such as API and checkout traffic) over the AWS global network to regional ALBs."
+      },
+      {
+        "text": "AWS Transit Gateway Inter-Region Peering connecting regional VPCs across the globe with static routing tables.",
+        "correct": false,
+        "reason": "Transit Gateway peering connects AWS VPCs across regions, but does not provide client-facing static anycast IP addresses or edge acceleration for global end-users."
+      }
+    ],
+    "ruleOfThumb": "Use AWS Global Accelerator with static anycast IPs to route client traffic over the resilient private AWS global network and reduce latency for global applications."
+  }
+]
