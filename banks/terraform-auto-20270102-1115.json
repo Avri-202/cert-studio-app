@@ -1,0 +1,562 @@
+[
+  {
+    "id": "terraform-20270102-1115-01-778ab9",
+    "domain": "t1",
+    "prompt": "Your team is adopting Terraform for a multi-cloud project spanning AWS and Azure. During the initial root module execution, you notice a .terraform directory and a .terraform.lock.hcl file are generated in your local working directory. Which statement accurately describes the function and handling of these two artifacts in a collaborative CI/CD pipeline?",
+    "options": [
+      {
+        "text": ".terraform/ stores downloaded provider plugins and modules and must be ignored in version control, while .terraform.lock.hcl locks provider versions and should be committed to version control.",
+        "correct": true,
+        "reason": "The .terraform folder contains ephemeral local plugin binaries and cached modules which are environment-specific and excluded from Git, whereas .terraform.lock.hcl ensures deterministic provider selection across all team members and CI agents and must be checked into version control."
+      },
+      {
+        "text": "Both .terraform/ and .terraform.lock.hcl must be committed to version control to guarantee that all pipeline workers execute terraform apply with identical binary versions and local state caches.",
+        "correct": false,
+        "reason": "Committing the heavy .terraform plugin binaries is bad practice because they are platform-dependent and regenerated automatically via terraform init."
+      },
+      {
+        "text": "Both .terraform/ and .terraform.lock.hcl should be added to .gitignore because they represent machine-specific runtime artifacts generated during the terraform plan execution.",
+        "correct": false,
+        "reason": "The lock file .terraform.lock.hcl is explicitly designed to be shared and committed to version control to enforce strict provider version consistency."
+      },
+      {
+        "text": ".terraform.lock.hcl records state lease locks during parallel pipeline runs, while .terraform/ holds the encrypted remote backend credentials.",
+        "correct": false,
+        "reason": "Lock files manage provider dependency hashes, not state leases or remote backend credentials."
+      }
+    ],
+    "ruleOfThumb": "Commit the provider dependency lock file (.terraform.lock.hcl) to version control, but exclude the ephemeral .terraform cache directory."
+  },
+  {
+    "id": "terraform-20270102-1115-02-ce996f",
+    "domain": "t1",
+    "prompt": "You are refactoring a large monolithic Terraform root module into multiple logical configuration files (*.tf) within the same directory. A junior developer expresses concern that file naming conventions or splitting resources across arbitrary files will alter the evaluation order or resource dependency graph. How does Terraform process multiple .tf files within a single root module?",
+    "options": [
+      {
+        "text": "Terraform parses all .tf files in the directory together as a single unified document, constructing the dependency graph based solely on explicit and implicit references regardless of file names.",
+        "correct": true,
+        "reason": "Terraform reads all configuration files in a working directory and treats them as a single monolithic configuration, meaning file names have no bearing on execution or evaluation order."
+      },
+      {
+        "text": "Terraform processes configuration files in alphabetical order by file name, requiring explicit dependency declaration if resources in later files reference resources in earlier files.",
+        "correct": false,
+        "reason": "File processing order does not dictate dependency evaluation; Terraform evaluates references dynamically across the entire file set."
+      },
+      {
+        "text": "Terraform requires a main.tf file as the entry point and processes other files only if they are explicitly included using module blocks.",
+        "correct": false,
+        "reason": "All .tf files in the root module directory are automatically loaded without requiring explicit inclusion via module blocks."
+      },
+      {
+        "text": "Terraform executes files sequentially from left to right based on the operating system file system traversal order.",
+        "correct": false,
+        "reason": "Terraform builds a dependency graph from resource expressions rather than relying on file system traversal sequence."
+      }
+    ],
+    "ruleOfThumb": "Terraform merges all .tf files in a directory into a single document, evaluating dependencies automatically based on resource references."
+  },
+  {
+    "id": "terraform-20270102-1115-03-4a45aa",
+    "domain": "t2",
+    "prompt": "Your engineering team uses an S3 remote backend with state locking enabled for a critical production environment. During a routine deployment, an engineer notices a LockID entry in the backend storage mechanism containing metadata about the active operation, but experiences confusion regarding modern locking mechanisms. When using the S3 backend with native state locking or native state files, how is concurrent modification prevented in modern Terraform versions?",
+    "options": [
+      {
+        "text": "The S3 backend utilizes a companion DynamoDB table storing the LockID attribute, or native S3 locking features, to acquire an exclusive lease before writing state modifications.",
+        "correct": true,
+        "reason": "Terraform uses an external locking mechanism such as a DynamoDB table configured via dynamodb_table or native state locking features to prevent concurrent conflicting applies."
+      },
+      {
+        "text": "Terraform automatically locks the target S3 bucket policy directly by altering IAM permissions during the plan phase to block other users.",
+        "correct": false,
+        "reason": "S3 bucket policies are not modified dynamically by Terraform to enforce state locking."
+      },
+      {
+        "text": "Terraform relies exclusively on git merge conflict resolution algorithms embedded within the remote state object inside the S3 bucket.",
+        "correct": false,
+        "reason": "Git algorithms are not utilized by the S3 backend for state synchronization."
+      },
+      {
+        "text": "Terraform locks individual cloud provider resources directly via API tags before starting the state lock acquisition sequence.",
+        "correct": false,
+        "reason": "State locking protects the Terraform state file itself, not individual target resources via cloud tags."
+      }
+    ],
+    "ruleOfThumb": "Remote backends like S3 use external mechanisms (like DynamoDB) or native locking to acquire a LockID and prevent simultaneous state updates."
+  },
+  {
+    "id": "terraform-20270102-1115-04-94ab76",
+    "domain": "t2",
+    "prompt": "You are auditing a Terraform configuration that provisions a database instance. The database master password is passed via a sensitive input variable and written to an output variable. During a routine terraform apply, you observe that this password value is stored in plaintext within the remote JSON state file. What is the correct security implication regarding sensitive values in Terraform state?",
+    "options": [
+      {
+        "text": "Terraform state files store all managed attribute values, including sensitive ones, in plaintext; therefore, the remote backend must be encrypted at rest with strict access control lists.",
+        "correct": true,
+        "reason": "Terraform state is a complete record of managed infrastructure and records attribute values in plaintext regardless of whether variables or outputs are marked sensitive."
+      },
+      {
+        "text": "Marking a variable or output as sensitive instructs Terraform to encrypt that specific value within the JSON state file using AES-256.",
+        "correct": false,
+        "reason": "The sensitive flag suppresses CLI output printing; it does not encrypt individual fields inside the JSON state file."
+      },
+      {
+        "text": "Terraform automatically masks and hashes all attribute values in state files if they are associated with database password parameters.",
+        "correct": false,
+        "reason": "Terraform state does not automatically mask or hash attributes based on parameter names."
+      },
+      {
+        "text": "Sensitive values are never stored in state files; they are ephemeral and retained only in the local CLI execution memory cache.",
+        "correct": false,
+        "reason": "Attribute values required for resource recreation or drift detection must be stored in the state file."
+      }
+    ],
+    "ruleOfThumb": "Terraform state files always store attribute values in plaintext, requiring secure remote backend storage and strict IAM access controls."
+  },
+  {
+    "id": "terraform-20270102-1115-05-710f26",
+    "domain": "t3",
+    "prompt": "You are writing a reusable module that provisions multiple IAM users. Depending on an environment flag, you need to conditionally create these users or iterate over a list of names. In Terraform 1.3+, you need to choose between count and for_each. When should you prefer for_each over count for resource iteration?",
+    "options": [
+      {
+        "text": "When iterating over a map or set of strings where resource addresses depend on stable identifiers rather than numeric indices, preventing cascading destruction when items are removed from the middle.",
+        "correct": true,
+        "reason": "Using for_each with a set or map associates instances with stable keys (e.g., user names) rather than indices, ensuring that removing an item from the middle of the collection does not reindex and destroy unrelated resources."
+      },
+      {
+        "text": "When you need to perform mathematical calculations and arithmetic increments on resource identifiers during the apply phase.",
+        "correct": false,
+        "reason": "Mathematical increments are not the primary reason to choose for_each over count."
+      },
+      {
+        "text": "When you are provisioning zero resources and want to completely bypass dependency graph resolution.",
+        "correct": false,
+        "reason": "Both count = 0 and empty for_each collections suppress resource creation."
+      },
+      {
+        "text": "When the resource requires linear sequential execution order enforced strictly by integer ordering.",
+        "correct": false,
+        "reason": "Count does not enforce strict sequential execution order across provider APIs."
+      }
+    ],
+    "ruleOfThumb": "Prefer for_each over count for resource collections to use stable string keys and prevent destructive re-indexing when items are added or removed."
+  },
+  {
+    "id": "terraform-20270102-1115-06-eb96ab",
+    "domain": "t3",
+    "prompt": "Your security team mandates that all EC2 instances must be tagged with a valid cost center matching a strict regex pattern (e.g., CC-[0-9]{4}). In Terraform, how can you enforce validation rules on input variables to catch invalid cost center strings before running terraform plan?",
+    "options": [
+      {
+        "text": "Define a validation block inside the variable definition containing a condition expression and an error_message string.",
+        "correct": true,
+        "reason": "Variable validation blocks allow custom boolean condition expressions and custom error messages that halt execution immediately if input validation fails."
+      },
+      {
+        "text": "Use a lifecycle block with a precondition inside the root module resource declaration.",
+        "correct": false,
+        "reason": "Preconditions validate resource or data source attributes during planning, whereas variable validation blocks validate input variables before plan evaluation begins."
+      },
+      {
+        "text": "Configure a local-exec provisioner to run a regex script against the variable value during the initialization phase.",
+        "correct": false,
+        "reason": "Provisioners are a last resort and execute during apply, whereas variable validation happens natively during parsing."
+      },
+      {
+        "text": "Set the type constraint of the variable to regex('CC-[0-9]{4}', string).",
+        "correct": false,
+        "reason": "Terraform type constraints only check primitive types like string, number, or bool, not custom regex patterns directly in the type definition."
+      }
+    ],
+    "ruleOfThumb": "Use variable validation blocks with condition and error_message to enforce input constraints early before planning begins."
+  },
+  {
+    "id": "terraform-20270102-1115-07-62f4aa",
+    "domain": "t4",
+    "prompt": "An external administrator manually modified the configuration of a production security group outside of Terraform, causing infrastructure drift. You want to update your Terraform state to match the real-world infrastructure without making any changes to the actual cloud resources during this specific execution. Which command should you run?",
+    "options": [
+      {
+        "text": "terraform apply -refresh-only",
+        "correct": true,
+        "reason": "The apply -refresh-only command updates the state file to match any drift detected in real-world infrastructure without modifying the actual cloud resources."
+      },
+      {
+        "text": "terraform plan -destroy",
+        "correct": false,
+        "reason": "A destroy plan will target all managed resources for deletion, which is the opposite of syncing drift without changes."
+      },
+      {
+        "text": "terraform import",
+        "correct": false,
+        "reason": "Import brings unmanaged resources under Terraform management, whereas refresh-only updates state for already tracked drifted resources."
+      },
+      {
+        "text": "terraform apply -replace",
+        "correct": false,
+        "reason": "The replace flag forces the destruction and recreation of the targeted resource, which violates the requirement to make no changes."
+      }
+    ],
+    "ruleOfThumb": "Use terraform apply -refresh-only to reconcile state with real-world infrastructure drift without altering target resources."
+  },
+  {
+    "id": "terraform-20270102-1115-08-f4b236",
+    "domain": "t4",
+    "prompt": "You need to bring an existing production AWS S3 bucket under Terraform management without destroying or recreating it. Using modern Terraform CLI features (v1.5+), what is the recommended declarative workflow to accomplish this?",
+    "options": [
+      {
+        "text": "Write an empty resource block in your configuration, define an import block specifying the resource address and cloud ID, and run terraform plan -generate-config-out=generated.tf.",
+        "correct": true,
+        "reason": "Modern Terraform supports declarative import blocks paired with the -generate-config-out flag to automatically generate corresponding resource configuration code."
+      },
+      {
+        "text": "Execute the legacy terraform taint command followed by a standard terraform apply.",
+        "correct": false,
+        "reason": "Taint is deprecated and marks existing resources for recreation, which would destroy the production S3 bucket."
+      },
+      {
+        "text": "Delete the S3 bucket from AWS, write the Terraform configuration, and run terraform apply.",
+        "correct": false,
+        "reason": "Deleting production data violates zero-downtime and data retention constraints."
+      },
+      {
+        "text": "Manually edit the JSON state file using a text editor to inject the S3 bucket attributes and resource ARN.",
+        "correct": false,
+        "reason": "Manually editing state files is strongly discouraged and prone to corruption; proper CLI or declarative import mechanisms should be used."
+      }
+    ],
+    "ruleOfThumb": "Use declarative import blocks with terraform plan -generate-config-out to safely onboard existing cloud resources into Terraform."
+  },
+  {
+    "id": "terraform-20270102-1115-09-93a755",
+    "domain": "t2",
+    "prompt": "Your organization manages multiple environments (staging and production) using Terraform CLI workspaces. You switch to the staging workspace and run terraform apply. How does Terraform internally isolate state data between these workspaces when using a standard remote backend?",
+    "options": [
+      {
+        "text": "Terraform stores separate state files under distinct keys or paths within the same backend storage container, appending workspace naming prefixes or suffixes automatically.",
+        "correct": true,
+        "reason": "Workspaces maintain separate state instances within the same backend configuration by isolating state storage keys (e.g., env:/staging/state.tfstate)."
+      },
+      {
+        "text": "Terraform creates entirely separate cloud provider accounts for each workspace using dynamic IAM role assumption.",
+        "correct": false,
+        "reason": "Workspaces isolate state files within the backend, not cloud provider accounts."
+      },
+      {
+        "text": "Terraform merges all workspace states into a single monolithic file and uses tags to filter resources during execution.",
+        "correct": false,
+        "reason": "Workspaces do not merge states; each workspace has a completely isolated state instance."
+      },
+      {
+        "text": "Terraform stores workspace states locally in the user's home directory while sharing the remote backend only for production locks.",
+        "correct": false,
+        "reason": "Remote workspaces store their respective state files entirely in the remote backend."
+      }
+    ],
+    "ruleOfThumb": "CLI workspaces isolate state by storing distinct state files under separate keys within the same remote backend configuration."
+  },
+  {
+    "id": "terraform-20270102-1115-10-e3d7c9",
+    "domain": "t3",
+    "prompt": "You are writing a root module that consumes networking configuration data from a separate VPC remote state file using the terraform_remote_state data source. During a terraform plan, you notice that sensitive database credentials stored in that same remote state file are accessible via the outputs of the data source. How does the terraform_remote_state data source handle outputs from the remote workspace?",
+    "options": [
+      {
+        "text": "It exposes all exported outputs from the remote state file, including sensitive ones, requiring careful access control on both the remote state bucket and the consuming configuration.",
+        "correct": true,
+        "reason": "The terraform_remote_state data source reads all root outputs from the specified state file, meaning any output marked sensitive in the remote state remains accessible in the local configuration's memory and state."
+      },
+      {
+        "text": "It automatically redacts and drops any output marked as sensitive in the remote state file to prevent data leakage.",
+        "correct": false,
+        "reason": "Sensitive outputs are suppressed in CLI output streams, but terraform_remote_state makes the underlying values available to expressions in the consuming configuration."
+      },
+      {
+        "text": "It throws a compilation error if any remote output contains sensitive strings.",
+        "correct": false,
+        "reason": "Consuming remote state outputs with sensitive flags does not trigger a compilation error."
+      },
+      {
+        "text": "It encrypts remote outputs using ephemeral KMS keys generated during the data source read operation.",
+        "correct": false,
+        "reason": "Terraform does not apply automatic KMS encryption to individual remote state output data source reads."
+      }
+    ],
+    "ruleOfThumb": "The terraform_remote_state data source exposes all remote root outputs, meaning sensitive values in remote state are accessible to the consuming configuration."
+  },
+  {
+    "id": "terraform-20270102-1115-11-cb10b3",
+    "domain": "t1",
+    "prompt": "Your team is refactoring a monolithic Terraform root module containing hundreds of resources into multiple logical .tf files in the same directory. How does Terraform evaluate these files during the plan phase?",
+    "options": [
+      {
+        "text": "Terraform automatically loads and parses all .tf files in the root module directory together, merging them into a single configuration graph regardless of their file names.",
+        "correct": true,
+        "reason": "Terraform evaluates all configuration files within a module directory as a single document, meaning arbitrary file splitting does not affect evaluation order."
+      },
+      {
+        "text": "Terraform evaluates .tf files strictly in alphabetical order of their file names, requiring careful prefix naming if resources have cross-file dependencies.",
+        "correct": false,
+        "reason": "Terraform builds an explicit dependency graph from expression references, making file loading order irrelevant."
+      },
+      {
+        "text": "Terraform requires a main.tf file as the entry point and ignores all other .tf files unless they are explicitly sourced via module blocks.",
+        "correct": false,
+        "reason": "Any .tf file in the root module directory is automatically included by Terraform."
+      },
+      {
+        "text": "Terraform requires an explicit manifest file listing all constituent files to prevent merge collisions.",
+        "correct": false,
+        "reason": "Terraform automatically discovers all .tf files without needing a manifest file."
+      }
+    ],
+    "ruleOfThumb": "Terraform automatically loads and merges all .tf files in a module directory into a single dependency graph."
+  },
+  {
+    "id": "terraform-20270102-1115-12-d8be48",
+    "domain": "t1",
+    "prompt": "During a CI pipeline run on a new agent machine, terraform apply fails because the .terraform.lock.hcl file recorded provider versions that conflict with a newly released provider patch. What is the standard behavior and resolution for lock files in automated pipelines?",
+    "options": [
+      {
+        "text": "The lock file ensures consistent provider versions across environments; the pipeline should commit .terraform.lock.hcl to version control, and developers should run terraform init to update it locally when needed.",
+        "correct": true,
+        "reason": "Lock files guarantee reproducible deployments and must be tracked in version control."
+      },
+      {
+        "text": "The pipeline should delete .terraform.lock.hcl on every run to force downloading the absolute latest provider versions.",
+        "correct": false,
+        "reason": "Deleting the lock file defeats its purpose and can introduce unexpected breaking provider changes in production."
+      },
+      {
+        "text": "The .terraform directory and lock file should be manually uploaded to the S3 state bucket alongside the state file.",
+        "correct": false,
+        "reason": "The local .terraform directory is ephemeral and should never be stored in remote state."
+      },
+      {
+        "text": "The lock file only applies to Terraform Enterprise and is ignored by open-source CLI workflows.",
+        "correct": false,
+        "reason": "The lock file is a standard feature of modern Terraform CLI operations regardless of backend."
+      }
+    ],
+    "ruleOfThumb": "Always commit .terraform.lock.hcl to version control to guarantee reproducible provider versions across all environments."
+  },
+  {
+    "id": "terraform-20270102-1115-13-bb96b7",
+    "domain": "t2",
+    "prompt": "Your S3 backend uses a DynamoDB table for state locking. Another engineer runs terraform apply simultaneously, resulting in a state lock error. What specific attribute in the DynamoDB table does Terraform check and populate to enforce this lock?",
+    "options": [
+      {
+        "text": "LockID",
+        "correct": true,
+        "reason": "Terraform uses a primary hash key named LockID in the DynamoDB table to track active execution locks."
+      },
+      {
+        "text": "StateHash",
+        "correct": false,
+        "reason": "StateHash is not used by Terraform for DynamoDB locking."
+      },
+      {
+        "text": "SessionToken",
+        "correct": false,
+        "reason": "SessionToken relates to AWS STS credentials, not Terraform state locking."
+      },
+      {
+        "text": "TerraformLock",
+        "correct": false,
+        "reason": "TerraformLock is not the primary key name expected by the S3 backend implementation."
+      }
+    ],
+    "ruleOfThumb": "Terraform expects a DynamoDB table with a primary string key named LockID to coordinate state locking."
+  },
+  {
+    "id": "terraform-20270102-1115-14-0e4d5a",
+    "domain": "t2",
+    "prompt": "An auditor notices that an AWS RDS database password passed via a variable and stored in a local resource attribute is fully visible in plaintext inside the remote Terraform state file JSON. What is the correct way to handle sensitive data in Terraform state?",
+    "options": [
+      {
+        "text": "Understand that state files are inherently unencrypted by default in their internal JSON structure and plaintext storage of sensitive arguments in state is expected; secure access to the backend storage itself (e.g., S3 bucket encryption and IAM policies) is required.",
+        "correct": true,
+        "reason": "Terraform state stores attribute values in plaintext regardless of the sensitive flag, which only suppresses CLI output."
+      },
+      {
+        "text": "Mark the variable as sensitive, which automatically encrypts its value inside the state file JSON structure.",
+        "correct": false,
+        "reason": "The sensitive modifier only prevents values from printing in CLI output, it does not encrypt values in state."
+      },
+      {
+        "text": "Use the sensitive_file resource to strip variables from state entirely.",
+        "correct": false,
+        "reason": "All managed resource attributes managed by Terraform are recorded in the state file."
+      },
+      {
+        "text": "Store passwords exclusively in environment variables so they bypass state tracking.",
+        "correct": false,
+        "reason": "If an environment variable is passed to a resource argument, that argument value ends up recorded in the state file."
+      }
+    ],
+    "ruleOfThumb": "Terraform state files store all managed attribute values in plaintext; protect the backend storage bucket instead."
+  },
+  {
+    "id": "terraform-20270102-1115-15-1da5d3",
+    "domain": "t4",
+    "prompt": "You suspect that an engineer manually modified a production AWS security group rule outside of Terraform. You need to inspect the differences between the real-world infrastructure and your current Terraform state without updating the state or modifying infrastructure. Which command should you run?",
+    "options": [
+      {
+        "text": "terraform plan -refresh-only",
+        "correct": true,
+        "reason": "The -refresh-only flag checks for external drift by querying real-world infrastructure and proposing state updates without changing actual resources."
+      },
+      {
+        "text": "terraform apply -refresh-only",
+        "correct": false,
+        "reason": "This command would apply the state update immediately rather than generating a dry-run plan."
+      },
+      {
+        "text": "terraform refresh",
+        "correct": false,
+        "reason": "terraform refresh is deprecated in modern Terraform; refresh-only plans should be used instead."
+      },
+      {
+        "text": "terraform import",
+        "correct": false,
+        "reason": "Import is used to bring unmanaged resources under Terraform management, not to check drift."
+      }
+    ],
+    "ruleOfThumb": "Use terraform plan -refresh-only to detect and review infrastructure drift without altering real resources."
+  },
+  {
+    "id": "terraform-20270102-1115-16-7561a3",
+    "domain": "t4",
+    "prompt": "You need to bring an existing, unmanaged AWS VPC into Terraform management using Terraform >= 1.5. You want Terraform to automatically generate the matching configuration block for you. Which workflow should you execute?",
+    "options": [
+      {
+        "text": "Define an empty import block in your configuration specifying the resource identifier and target address, then run terraform plan -generate-config-out=generated.tf.",
+        "correct": true,
+        "reason": "Modern Terraform supports declarative import blocks paired with the -generate-config-out flag to automatically write HCL code for existing resources."
+      },
+      {
+        "text": "Run terraform import aws_vpc.main vpc-123456 followed by terraform show -hcl.",
+        "correct": false,
+        "reason": "Older manual import commands do not automatically generate configuration files."
+      },
+      {
+        "text": "Run terraform generate aws_vpc vpc-123456.",
+        "correct": false,
+        "reason": "There is no terraform generate subcommand."
+      },
+      {
+        "text": "Write the resource block manually and run terraform apply -force-add.",
+        "correct": false,
+        "reason": "Force-add is not a valid Terraform flag."
+      }
+    ],
+    "ruleOfThumb": "Use declarative import blocks with terraform plan -generate-config-out to automatically generate HCL for existing infrastructure."
+  },
+  {
+    "id": "terraform-20270102-1115-17-cf05ab",
+    "domain": "t3",
+    "prompt": "Your module needs to conditionally create either zero or one S3 bucket depending on whether an environment variable is set to production. Which construct should you use in Terraform >= 1.3 for maximum clarity and future-proofing?",
+    "options": [
+      {
+        "text": "Use count with a conditional expression evaluating to 0 or 1 (e.g., count = var.env == \"prod\" ? 1 : 0).",
+        "correct": true,
+        "reason": "Using count = 0 or 1 is the standard pattern for conditionally creating a single resource instance."
+      },
+      {
+        "text": "Use for_each with a boolean map.",
+        "correct": false,
+        "reason": "for_each is designed for maps and sets, whereas count is simpler for binary optional resource creation."
+      },
+      {
+        "text": "Use the lifecycle meta-argument create_if = var.env == \"prod\".",
+        "correct": false,
+        "reason": "There is no create_if lifecycle argument in Terraform."
+      },
+      {
+        "text": "Use the dynamic block expression inside the resource definition.",
+        "correct": false,
+        "reason": "Dynamic blocks are used for repeating nested inline arguments, not top-level resource instances."
+      }
+    ],
+    "ruleOfThumb": "Use count = condition ? 1 : 0 to conditionally create or omit a single resource instance."
+  },
+  {
+    "id": "terraform-20270102-1115-18-491361",
+    "domain": "t3",
+    "prompt": "You are refactoring a module and renaming an AWS IAM user resource from aws_iam_user.old_name to aws_iam_user.new_name. To prevent Terraform from destroying the existing production IAM user and creating a new one, what block must you add to your configuration?",
+    "options": [
+      {
+        "text": "A moved block specifying the old address as source and the new address as target.",
+        "correct": true,
+        "reason": "The moved block tells Terraform to update state mappings for renamed resources without triggering destroy and create actions."
+      },
+      {
+        "text": "A lifecycle block with prevent_destroy = true.",
+        "correct": false,
+        "reason": "prevent_destroy protects against accidental deletion but does not solve resource renaming state mapping."
+      },
+      {
+        "text": "A replacement block inside the provider configuration.",
+        "correct": false,
+        "reason": "There is no replacement configuration block."
+      },
+      {
+        "text": "An import block referencing the old resource ARN.",
+        "correct": false,
+        "reason": "Import is for unmanaged resources, whereas moved blocks handle internal refactoring of already managed resources."
+      }
+    ],
+    "ruleOfThumb": "Use moved blocks to safely rename resources in configuration without destroying underlying infrastructure."
+  },
+  {
+    "id": "terraform-20270102-1115-19-efcce9",
+    "domain": "t3",
+    "prompt": "You need to enforce that an input variable representing an AWS EC2 instance type strictly starts with the string t3. or t4g. Which Terraform construct allows you to validate this constraint directly at plan time?",
+    "options": [
+      {
+        "text": "A validation block inside the variable definition utilizing condition and error_message expressions.",
+        "correct": true,
+        "reason": "Variable validation blocks allow custom conditional checks against input variables with descriptive error messages."
+      },
+      {
+        "text": "A check block at the root module level.",
+        "correct": false,
+        "reason": "Check blocks validate post-deploy infrastructure health, not input variable values before planning."
+      },
+      {
+        "text": "Setting type = regex(\"t[34].*\", var.instance_type) in the variable block.",
+        "correct": false,
+        "reason": "Variable types must be valid type constraints like string or number, not regex expressions."
+      },
+      {
+        "text": "Using a provisioner with a fail command.",
+        "correct": false,
+        "reason": "Provisioners are a last resort and do not validate input variables prior to planning."
+      }
+    ],
+    "ruleOfThumb": "Use variable validation blocks with condition and error_message to enforce input constraints."
+  },
+  {
+    "id": "terraform-20270102-1115-20-12e5d8",
+    "domain": "t3",
+    "prompt": "You need to declare a version constraint for a required provider in your required_providers block that allows any patch-level updates for version 4.2.x, but prevents upgrades to 4.3.0 or higher. Which version constraint operator should you use?",
+    "options": [
+      {
+        "text": "~> 4.2.0",
+        "correct": true,
+        "reason": "The pessimistic operator ~> 4.2.0 allows the rightmost version component to increment (allowing 4.2.1, 4.2.9), but blocks 4.3.0."
+      },
+      {
+        "text": ">= 4.2.0, < 4.3.0",
+        "correct": false,
+        "reason": "While this works, the question asks for the specific operator designed for this shorthand behavior."
+      },
+      {
+        "text": "^4.2.0",
+        "correct": false,
+        "reason": "The caret operator is used in Node.js npm ecosystems, not Terraform provider constraints."
+      },
+      {
+        "text": "~> 4.2",
+        "correct": false,
+        "reason": "~> 4.2 allows minor version updates up to 5.0 (allowing 4.3, 4.9), which violates the constraint preventing 4.3.0."
+      }
+    ],
+    "ruleOfThumb": "The pessimistic constraint operator ~> allows only the rightmost specified version component to increment."
+  }
+]
